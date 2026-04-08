@@ -31,8 +31,8 @@ else:
     logger.info(f"✅ Gemini API Key loaded: {GEMINI_API_KEY[:20]}...")
     genai.configure(api_key=GEMINI_API_KEY)
 
-# Use gemini-3.1-flash-lite-preview (500 free requests/day - much better than 20 RPD limit!)
-MODEL_NAME = "gemini-3.1-flash-lite-preview"
+# Use gemini-3.1-flash-lite (latest model)
+MODEL_NAME = "gemini-3.1-flash-lite"
 
 
 class GeminiCoach:
