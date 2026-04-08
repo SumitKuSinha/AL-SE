@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Mood Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .mood-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        .primary-mood {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 40px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .mood-emoji {
+            font-size: 5rem;
+            margin-bottom: 20px;
+        }
+
+        .mood-name {
+            font-size: 2.5rem;
+            color: #333;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .mood-confidence {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .emotions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .emotion-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out both;
+        }
+
+        .emotion-card:nth-child(2) { animation-delay: 0.15s; }
+        .emotion-card:nth-child(3) { animation-delay: 0.2s; }
+        .emotion-card:nth-child(4) { animation-delay: 0.25s; }
+        .emotion-card:nth-child(5) { animation-delay: 0.3s; }
+
+        .emotion-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .emotion-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .emotion-name {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+
+        .emotion-score {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .recommendations {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .recommendations h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .recommendations li {
+            color: #666;
+            margin-bottom: 10px;
+            line-height: 1.6;
+            display: flex;
+            align-items: center;
+        }
+
+        .recommendations li:before {
+            content: "✓";
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            margin-right: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 25px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .insights {
+            background: #fff5f0;
+            border-left: 4px solid #ff6b6b;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .insights h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .insights p {
+            color: #666;
+            line-height: 1.7;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .mood-name {
+                font-size: 1.8rem;
+            }
+
+            .mood-emoji {
+                font-size: 3.5rem;
+            }
+
+            .emotion-emoji {
+                font-size: 2rem;
+            }
+
+            .emotions-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .mood-section {
+                padding: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Your Mood Analysis</h1>
+            <p>Based on your responses, here's what we discovered...</p>
+        </div>
+
+        <div class="mood-section">
+            <div class="primary-mood" id="primaryMood">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <h3 style="margin: 30px 0 20px; color: #333;">Other Emotions Detected</h3>
+            <div class="emotions-grid" id="emotionsGrid">
+                <!-- Populated by JavaScript -->
+            </div>
+
+            <div class="recommendations" id="recommendations">
+                <h3>📋 Personalized Recommendations</h3>
+                <ul id="recommendationsList">
+                    <!-- Populated by JavaScript -->
+                </ul>
+            </div>
+
+            <div class="insights" id="insights">
+                <h3>💡 Key Insights</h3>
+                <p id="insightsText">
+                    Based on your overall emotional profile, focus on understanding your primary emotion first. 
+                    This will help you develop more effective learning strategies tailored to your current state of mind.
+                </p>
+            </div>
+
+            <div class="action-buttons">
+                <a href="/dashboard" class="btn btn-primary">Go to Chat Interface →</a>
+                <a href="/follow-up-quiz" class="btn btn-primary">📋 Take Follow-up Quiz</a>
+                <a href="/logout" class="btn btn-secondary">Start Over</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const emotionEmojis = {
+            admiration: '👏',
+            amusement: '😄',
+            approval: '✅',
+            excitement: '🚀',
+            gratitude: '🙏',
+            joy: '😊',
+            love: '😍',
+            optimism: '🌟',
+            pride: '🏆',
+            relief: '😌',
+            anger: '😠',
+            annoyance: '😑',
+            disappointment: '😔',
+            disapproval: '👎',
+            disgust: '🤢',
+            fear: '😨',
+            grief: '😢',
+            remorse: '😞',
+            sadness: '💔',
+            embarrassment: '😳',
+            nervousness: '😰',
+            pain: '😣',
+            confusion: '🤔',
+            curiosity: '🔍',
+            realization: '💡',
+            surprise: '😲',
+            desire: '✨',
+            neutral: '😐'
+        };
+
+        const recommendations = {
+            joy: ["Embrace this energy! Use it to tackle challenging concepts", "Study in shorter bursts (25-30 min) to maintain focus", "Collaborate with peers to amplify your learning"],
+            pride: ["Channel confidence into deliberate practice", "Set higher difficulty goals to match your capability", "Document what's making you successful"],
+            sadness: ["Take frequent breaks and practice self-compassion", "Seek help from mentors or study groups", "Break large tasks into smaller, achievable steps"],
+            anger: ["Use your intensity productively - attack challenging problems", "Take 5-min walk breaks to process emotions", "Focus on problems you can control"],
+            fear: ["Start with fundamentals to build confidence", "Practice exposure therapy through guided problem-solving", "Celebrate small wins to build self-efficacy"],
+            confusion: ["Identify the exact point where understanding breaks down", "Simplify by explaining concepts to someone else", "Look up prerequisites before advancing"],
+            curiosity: ["Follow your interests deeply - don't suppress them", "Create projects exploring topics that fascinate you", "Combine curiosity with structured learning"],
+            neutral: ["Use your calm state for structured, systematic learning", "Try Pomodoro technique: 25 min focus + 5 min break", "Mix multiple learning methods for retention"],
+            pain: ["Rest is productive - take restorative breaks", "Reduce cognitive load with simplified materials", "Seek support and pace yourself gently"]
+        };
+
+        // Parse emotions from page (would be passed from backend)
+        const emotionsData = {{ emotions | tojson }};
+        const username = "{{ username }}";
+
+        function getEmotionName(label) {
+            const nameMap = {
+                'admiration': 'Admiration',
+                'amusement': 'Amusement',
+                'approval': 'Approval',
+                'excitement': 'Excitement',
+                'gratitude': 'Gratitude',
+                'joy': 'Joy',
+                'love': 'Love',
+                'optimism': 'Optimism',
+                'pride': 'Pride',
+                'relief': 'Relief',
+                'anger': 'Anger',
+                'annoyance': 'Annoyance',
+                'disappointment': 'Disappointment',
+                'disapproval': 'Disapproval',
+                'disgust': 'Disgust',
+                'fear': 'Fear',
+                'grief': 'Grief',
+                'remorse': 'Remorse',
+                'sadness': 'Sadness',
+                'embarrassment': 'Embarrassment',
+                'nervousness': 'Nervousness',
+                'pain': 'Pain',
+                'confusion': 'Confusion',
+                'curiosity': 'Curiosity',
+                'realization': 'Realization',
+                'surprise': 'Surprise',
+                'desire': 'Desire',
+                'neutral': 'Neutral'
+            };
+            return nameMap[label] || label;
+        }
+
+        function renderMoodReport() {
+            if (!emotionsData || emotionsData.length === 0) {
+                document.getElementById('primaryMood').innerHTML = '<p>Unable to analyze mood. Please try again.</p>';
+                return;
+            }
+
+            const primaryEmotion = emotionsData[0];
+            const primaryLabel = primaryEmotion.label.toLowerCase();
+            const primaryName = getEmotionName(primaryLabel);
+
+            // Primary mood
+            document.getElementById('primaryMood').innerHTML = `
+                <div class="mood-emoji">${emotionEmojis[primaryLabel] || '🎯'}</div>
+                <div class="mood-name">${primaryName}</div>
+                <div class="mood-confidence">${(primaryEmotion.score * 100).toFixed(1)}% confident</div>
+                <p style="color: #666; margin-top: 15px; font-size: 1.05rem;">
+                    Your dominant emotion right now. Let's work with this energy!
+                </p>
+            `;
+
+            // Other emotions
+            const otherEmotions = emotionsData.slice(1, 5);
+            const emotionsHTML = otherEmotions.map(emotion => {
+                const label = emotion.label.toLowerCase();
+                return `
+                    <div class="emotion-card">
+                        <div class="emotion-emoji">${emotionEmojis[label] || '🎯'}</div>
+                        <div class="emotion-name">${getEmotionName(label)}</div>
+                        <div class="emotion-score">${(emotion.score * 100).toFixed(1)}%</div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('emotionsGrid').innerHTML = emotionsHTML;
+
+            // Recommendations
+            const recs = recommendations[primaryLabel] || recommendations['neutral'];
+            const recsHTML = recs.map(rec => `<li>${rec}</li>`).join('');
+            document.getElementById('recommendationsList').innerHTML = recsHTML;
+        }
+
+        renderMoodReport();
+    </script>
+</body>
+</html>

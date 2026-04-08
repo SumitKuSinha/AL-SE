@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Analyzer - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 80px rgba(102, 126, 234, 0.25);
+            overflow: hidden;
+            max-width: 900px;
+            width: 100%;
+            display: flex;
+            position: relative;
+            animation: containerFadeInScale 0.7s ease-out;
+        }
+
+        @keyframes containerFadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .container::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            bottom: 10%;
+            width: 1px;
+            background: linear-gradient(to bottom, rgba(102, 126, 234, 0.3), transparent 20%, transparent 80%, rgba(102, 126, 234, 0.3));
+            pointer-events: none;
+        }
+
+        .form-section {
+            flex: 1;
+            padding: 50px;
+            animation: slideIn 0.6s ease-out;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        }
+
+        .branding-section {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 8rem;
+            margin-bottom: 28px;
+            color: #fff;
+            filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.3));
+            animation: floatingIcon 3s ease-in-out infinite;
+        }
+
+        @keyframes floatingIcon {
+            0%, 100% {
+                transform: translateY(0px);
+                filter: drop-shadow(0 0 40px rgba(255, 255, 255, 0.3));
+            }
+            50% {
+                transform: translateY(-12px);
+                filter: drop-shadow(0 0 60px rgba(255, 255, 255, 0.4));
+            }
+        }
+
+        .branding-section h2 {
+            font-size: 2.8rem;
+            margin-bottom: 16px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .branding-section p {
+            font-size: 1rem;
+            opacity: 0.85;
+            line-height: 1.7;
+            margin-bottom: 8px;
+        }
+
+        .branding-section p:last-child {
+            font-size: 0.85rem;
+            opacity: 0.65;
+            margin-top: 20px;
+        }
+
+        h1 {
+            color: #e2e8f0;
+            margin-bottom: 8px;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #cbd5e1;
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid rgba(102, 126, 234, 0.4);
+            border-radius: 16px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: rgba(30, 41, 59, 0.8);
+            color: #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        input:hover {
+            border-color: rgba(102, 126, 234, 0.7);
+            background: rgba(30, 41, 59, 0.95);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(30, 41, 59, 1);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3), 0 0 30px rgba(102, 126, 234, 0.5), 0 6px 20px rgba(102, 126, 234, 0.2);
+            transform: translateY(-2px);
+        }
+
+        input:placeholder-shown {
+            color: #999;
+        }
+
+        .form-group.hidden {
+            display: none;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.6);
+            padding: 5px;
+            border-radius: 14px;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px 16px;
+            border: none;
+            background: transparent;
+            color: #666;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95rem;
+        }
+
+        .toggle-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .toggle-btn:not(.active) {
+            opacity: 0.65;
+        }
+
+        .toggle-btn:not(.active):hover {
+            opacity: 0.85;
+        }
+
+        button.submit-btn {
+            width: 100%;
+            padding: 16px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            margin-top: 16px;
+            letter-spacing: 0.3px;
+        }
+
+        button.submit-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 32px rgba(102, 126, 234, 0.45), 0 0 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button.submit-btn:active {
+            transform: translateY(-1px) scale(0.99);
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+            animation: slideDown 0.3s ease-out;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .branding-section {
+                padding: 30px;
+                order: -1;
+            }
+
+            .form-section {
+                padding: 30px;
+            }
+
+            .logo {
+                font-size: 3rem;
+            }
+
+            .branding-section h2 {
+                font-size: 1.5rem;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .trust-element {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            color: #667eea;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            opacity: 0;
+            animation: fadeInUp 0.6s ease-out 0.3s forwards;
+        }
+
+        .trust-element i {
+            font-size: 0.95rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 40px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .back-link:hover {
+            color: #8b5cf6;
+            background: rgba(102, 126, 234, 0.1);
+            transform: translateX(-6px);
+            box-shadow: 0 4px 16px rgba(102, 126, 234, 0.2);
+        }
+
+        .back-link i {
+            font-size: 1rem;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 12px;
+            margin-bottom: 24px;
+        }
+
+        .forgot-password a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: #8b5cf6;
+            text-decoration: underline;
+        }
+
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="form-section">
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                Back to Home
+            </a>
+            <h1 id="formTitle">Welcome Back to AL-SE</h1>
+            <p class="subtitle" id="formSubtitle">Login to your account</p>
+
+            <div class="message" id="message"></div>
+
+            <div class="btn-group">
+                <button class="toggle-btn active" onclick="switchMode('login')">Login</button>
+                <button class="toggle-btn" onclick="switchMode('signup')">Sign Up</button>
+            </div>
+
+            <form id="authForm" onsubmit="handleSubmit(event)">
+                <div class="form-group hidden" id="usernameGroup">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Choose a username" autocomplete="username">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your email" autocomplete="email" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+                </div>
+
+                <div class="forgot-password" id="forgotPasswordDiv">
+                    <a href="#forgot">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <span id="btnText">Login</span>
+                </button>
+                <div class="trust-element">
+                    <i class="fas fa-lock"></i>
+                    <span>Your data is secure</span>
+                </div>
+            </form>
+        </div>
+
+        <div class="branding-section">
+            <div class="logo">
+                <i class="fas fa-brain"></i>
+            </div>
+            <h2>Mood Analyzer</h2>
+            <p>Understand your emotions better and get personalized learning strategies powered by AI.</p>
+            <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.7;">Advanced emotion detection using GoEmotions • 28 emotion types • Personalized insights</p>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'login';
+
+        function switchMode(mode) {
+            currentMode = mode;
+            const usernameGroup = document.getElementById('usernameGroup');
+            const formTitle = document.getElementById('formTitle');
+            const formSubtitle = document.getElementById('formSubtitle');
+            const btns = document.querySelectorAll('.toggle-btn');
+            const btnText = document.getElementById('btnText');
+            const forgotPasswordDiv = document.getElementById('forgotPasswordDiv');
+
+            btns.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (mode === 'signup') {
+                usernameGroup.classList.remove('hidden');
+                formTitle.textContent = 'Join AL-SE';
+                formSubtitle.textContent = 'Start your smarter learning journey';
+                btnText.textContent = 'Get Started';
+                forgotPasswordDiv.style.display = 'none';
+                document.getElementById('username').required = true;
+            } else {
+                usernameGroup.classList.add('hidden');
+                formTitle.textContent = 'Welcome Back to AL-SE';
+                formSubtitle.textContent = 'Login to your account';
+                btnText.textContent = 'Login';
+                forgotPasswordDiv.style.display = 'block';
+                document.getElementById('username').required = false;
+            }
+            clearMessage();
+        }
+
+        async function handleSubmit(e) {
+            e.preventDefault();
+            const btn = e.target.querySelector('.submit-btn');
+            const btnText = document.getElementById('btnText');
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const username = document.getElementById('username').value;
+
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btnText.innerHTML = '<span class="spinner"></span>Processing...';
+
+            try {
+                const endpoint = currentMode === 'signup' ? '/register' : '/login';
+                const payload = { email, password };
+                if (currentMode === 'signup') payload.username = username;
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    setTimeout(() => {
+                        // Redirect to check-phase which determines where user should go
+                        window.location.href = data.redirect || '/check-phase';
+                    }, 1500);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('An error occurred. Please try again.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btnText.textContent = currentMode === 'signup' ? 'Get Started' : 'Login';
+            }
+        }
+
+        function showMessage(text, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = text;
+            msgEl.className = `message ${type}`;
+        }
+
+        function clearMessage() {
+            document.getElementById('message').className = 'message';
+        }
+    </script>
+</body>
+</html>

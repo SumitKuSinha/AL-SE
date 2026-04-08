@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Progress - Mood Tracking</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .progress-container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .achievement-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .metric-card .metric-label {
+            color: #666;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .metric-card .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .metric-card.positive .metric-value {
+            color: #28a745;
+        }
+
+        .metric-card.negative .metric-value {
+            color: #dc3545;
+        }
+
+        .emotion-comparison {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .emotion-comparison h2 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+        }
+
+        .emotion-boxes {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .emotion-box {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .emotion-box.initial {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .emotion-box.followup {
+            border-color: #28a745;
+            background: linear-gradient(135deg, rgba(40, 167, 69, 0.1) 0%, rgba(32, 145, 56, 0.1) 100%);
+        }
+
+        .emotion-label {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .emotion-name {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .emotion-score {
+            display: inline-block;
+            background: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #667eea;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            position: relative;
+            height: 400px;
+        }
+
+        .chart-title {
+            color: #333;
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .improvements-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .improvements-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .improvement-item {
+            padding: 15px;
+            margin-bottom: 12px;
+            background: #f9f9f9;
+            border-left: 4px solid #28a745;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .improvement-item::before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: 700;
+            margin-right: 8px;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        button {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .empty-state {
+            background: white;
+            border-radius: 20px;
+            padding: 60px 40px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .empty-state h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.05rem;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .emotion-boxes {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px 40px;
+        }
+
+        .spinner {
+            border: 4px solid rgba(102, 126, 234, 0.1);
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress-container">
+        <div id="content" class="loading">
+            <div class="spinner"></div>
+            <p>Loading your progress...</p>
+        </div>
+    </div>
+
+    <script>
+        async function loadProgress() {
+            try {
+                const response = await fetch('/get-progress-data');
+                const data = await response.json();
+
+                if (!data.success) {
+                    showError(data.error || 'Failed to load progress');
+                    return;
+                }
+
+                const progressData = data.progress;
+
+                if (!progressData || progressData.length < 1) {
+                    showEmptyState();
+                    return;
+                }
+
+                const initial = progressData[0];
+                const latest = progressData[progressData.length - 1];
+
+                let html = `
+                    <div class="header">
+                        <h1>🎉 Great Progress!</h1>
+                        <p>You completed your follow-up assessment. Here's how you're doing...</p>
+                        <div class="achievement-badge">Attempt ${latest.attempt_number} Completed</div>
+                    </div>
+
+                    <div class="metrics-grid">
+                        <div class="metric-card positive">
+                            <div class="metric-label">Attempts Completed</div>
+                            <div class="metric-value">${progressData.length}</div>
+                        </div>
+                        <div class="metric-card positive">
+                            <div class="metric-label">Latest Primary Emotion</div>
+                            <div class="metric-value" style="font-size: 1.3rem; text-transform: capitalize;">${latest.primary_emotion}</div>
+                        </div>
+                    </div>
+
+                    <div class="emotion-comparison">
+                        <h2>📊 Mood Comparison</h2>
+                        <div class="emotion-boxes">
+                            <div class="emotion-box initial">
+                                <div class="emotion-label">Initial Assessment (Attempt 1)</div>
+                                <div class="emotion-name" style="text-transform: capitalize;">${initial.primary_emotion}</div>
+                                <div class="emotion-score">Primary Emotion</div>
+                            </div>
+                            <div class="emotion-box followup">
+                                <div class="emotion-label">Latest Assessment (Attempt ${latest.attempt_number})</div>
+                                <div class="emotion-name" style="text-transform: capitalize;">${latest.primary_emotion}</div>
+                                <div class="emotion-score">Primary Emotion</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                if (progressData.length > 1) {
+                    html += `
+                        <div class="chart-container">
+                            <h3 class="chart-title">Your Emotion Journey 📈</h3>
+                            <canvas id="progressChart"></canvas>
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="improvements-section">
+                        <h2>✨ What This Means</h2>
+                        <div class="improvement-item">You've completed <strong>${progressData.length} assessment${progressData.length > 1 ? 's' : ''}</strong> and are tracking your emotional progress consistently.</div>
+                        <div class="improvement-item">Your current primary emotion is <strong>${latest.primary_emotion}</strong> - continue using your personalized strategies.</div>
+                        <div class="improvement-item">Keep filling out follow-up assessments to track how the strategies are working for you.</div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn-primary" onclick="takeQuizAgain()">📋 Take Another Assessment</button>
+                        <button class="btn-outline" onclick="startNewSession()">✏️ Start New Session</button>
+                        <button class="btn-secondary" onclick="viewChat()">💬 Continue Chat</button>
+                    </div>
+                `;
+
+                document.getElementById('content').innerHTML = html;
+
+                // Create chart if there are multiple attempts
+                if (progressData.length > 1) {
+                    createProgressChart(progressData);
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to load progress. Please refresh the page.');
+            }
+        }
+
+        function createProgressChart(progressData) {
+            const ctx = document.getElementById('progressChart');
+            if (!ctx) return;
+
+            const attempts = progressData.map((p, i) => `Attempt ${p.attempt_number}`);
+            const emotions = progressData.map(p => p.primary_emotion);
+            const colors = generateColorGradient(progressData.length);
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: attempts,
+                    datasets: [{
+                        label: 'Primary Emotion Progression',
+                        data: emotions.map((_, i) => i + 1),
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        pointRadius: 8,
+                        pointBackgroundColor: colors,
+                        pointBorderColor: 'white',
+                        pointBorderWidth: 3,
+                        tension: 0.4,
+                        pointHoverRadius: 10,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const idx = context.dataIndex;
+                                    return `${emotions[idx]} (Assessment #${context.parsed.y})`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: progressData.length,
+                            ticks: {
+                                display: false
+                            },
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function generateColorGradient(count) {
+            const colors = [];
+            for (let i = 0; i < count; i++) {
+                const hue = (i / count) * 60 + 200;
+                colors.push(`hsl(${hue}, 70%, 60%)`);
+            }
+            return colors;
+        }
+
+        function takeQuizAgain() {
+            window.location.href = '/follow-up-quiz';
+        }
+
+        function startNewSession() {
+            if (confirm('Start a new session? Your current session will be marked as complete.')) {
+                // Create new session and redirect to quiz
+                fetch('/create-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ session_name: 'Session ' + new Date().toLocaleDateString() })
+                }).then(() => {
+                    window.location.href = '/quiz';
+                });
+            }
+        }
+
+        function viewChat() {
+            window.location.href = '/dashboard';
+        }
+
+        function showError(msg) {
+            document.getElementById('content').innerHTML = `
+                <div class="empty-state">
+                    <h2>⚠️ Unable to Load Progress</h2>
+                    <p>${msg}</p>
+                    <a href="/dashboard" class="btn-primary" style="display: inline-block; padding: 12px 30px; text-decoration: none;">Return to Dashboard</a>
+                </div>
+            `;
+        }
+
+        function showEmptyState() {
+            document.getElementById('content').innerHTML = `
+                <div class="empty-state">
+                    <h2>📝 Complete Your First Assessment</h2>
+                    <p>Progress data will appear here once you complete both an initial and follow-up assessment.</p>
+                    <a href="/quiz" class="btn-primary" style="display: inline-block; padding: 12px 30px; text-decoration: none;">Start Quiz</a>
+                </div>
+            `;
+        }
+
+        loadProgress();
+    </script>
+</body>
+</html>

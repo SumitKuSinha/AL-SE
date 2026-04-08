@@ -1,0 +1,396 @@
+\documentclass[12pt]{article}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+
+\definecolor{frontend}{RGB}{100, 150, 255}
+\definecolor{backend}{RGB}{150, 200, 100}
+\definecolor{ml}{RGB}{255, 180, 100}
+\definecolor{database}{RGB}{200, 100, 150}
+\definecolor{api}{RGB}{100, 200, 200}
+\definecolor{auth}{RGB}{255, 150, 100}
+
+\title{Mood Chat Assistant - System Architecture Diagram}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{Complete System Flow}
+
+\begin{tikzpicture}[
+    node distance=1.5cm,
+    every node/.style={rectangle, thick, draw=black, rounded corners=5pt, text centered, font=\small},
+    box style/.style={minimum width=3cm, minimum height=0.8cm},
+    arrow/.style={->, thick, color=black}
+]
+
+% ====================== FRONTEND LAYER ======================
+\node[box style, fill=frontend, text=white] (frontend) at (0, 10) {Frontend};
+\node[box style, fill=frontend, text=white] (landing) at (-3, 8.5) {Landing Page};
+\node[box style, fill=frontend, text=white] (login) at (0, 8.5) {Login/Register};
+\node[box style, fill=frontend, text=white] (dashboard) at (3, 8.5) {Dashboard};
+\node[box style, fill=frontend, text=white] (chat) at (4.5, 8.5) {Chat Interface};
+
+\draw[arrow] (frontend) -- (landing);
+\draw[arrow] (frontend) -- (login);
+\draw[arrow] (frontend) -- (dashboard);
+\draw[arrow] (frontend) -- (chat);
+
+% ====================== AUTHENTICATION LAYER ======================
+\node[box style, fill=auth] (auth_layer) at (0, 6.5) {Authentication Layer};
+\node[box style, fill=auth] (bcrypt) at (-1.5, 5) {Bcrypt Hashing};
+\node[box style, fill=auth] (session) at (1.5, 5) {Session Management};
+
+\draw[arrow] (frontend) -- (auth_layer);
+\draw[arrow] (auth_layer) -- (bcrypt);
+\draw[arrow] (auth_layer) -- (session);
+
+% ====================== FLASK BACKEND ======================
+\node[box style, fill=backend, text=white] (flask) at (0, 3) {Flask Web Server (3.0)};
+
+\draw[arrow] (auth_layer) -- (flask);
+\draw[arrow] (chat) -- (flask);
+\draw[arrow] (dashboard) -- (flask);
+
+% ====================== BACKEND ROUTES ======================
+\node[box style, fill=backend, text=white] (routes) at (0, 1.5) {API Routes};
+\node[box style, fill=backend, text=white] (auth_route) at (-3.5, 0) {/register /login};
+\node[box style, fill=backend, text=white] (emotional) at (-1.5, 0) {/api/emotional-guidance};
+\node[box style, fill=backend, text=white] (quiz) at (1.5, 0) {/quiz /follow-up-quiz};
+\node[box style, fill=backend, text=white] (planner) at (4, 0) {/study-planner};
+
+\draw[arrow] (flask) -- (routes);
+\draw[arrow] (routes) -- (auth_route);
+\draw[arrow] (routes) -- (emotional);
+\draw[arrow] (routes) -- (quiz);
+\draw[arrow] (routes) -- (planner);
+
+% ====================== EMOTION DETECTION PIPELINE ======================
+\node[box style, fill=ml] (emotion_pipeline) at (0, -2.5) {Emotion Detection Pipeline};
+
+\node[box style, fill=ml] (user_input) at (-4, -4) {User Input Text};
+\node[box style, fill=ml] (hf_model) at (-1.5, -4) {Hugging Face Transformers};
+\node[box style, fill=ml] (roberta) at (1.5, -4) {SamLowe/roberta-base-go\_emotions};
+\node[box style, fill=ml] (emotion_classify) at (4.5, -4) {Emotion Classification};
+
+\draw[arrow] (emotional) -- (emotion_pipeline);
+\draw[arrow] (emotion_pipeline) -- (user_input);
+\draw[arrow] (user_input) -- (hf_model);
+\draw[arrow] (hf_model) -- (roberta);
+\draw[arrow] (roberta) -- (emotion_classify);
+
+% ====================== EMOTION STRATEGIES ======================
+\node[box style, fill=ml] (emotion_handler) at (0, -5.5) {28 Emotion Handlers};
+\node[box style, fill=ml] (positive) at (-3, -7) {Positive Emotions (11)};
+\node[box style, fill=ml] (negative) at (0, -7) {Negative Emotions (13)};
+\node[box style, fill=ml] (ambiguous) at (3, -7) {Ambiguous Emotions (4)};
+
+\draw[arrow] (emotion_classify) -- (emotion_handler);
+\draw[arrow] (emotion_handler) -- (positive);
+\draw[arrow] (emotion_handler) -- (negative);
+\draw[arrow] (emotion_handler) -- (ambiguous);
+
+% ====================== GEMINI API ======================
+\node[box style, fill=api, text=white] (gemini_api) at (5.5, -4) {Gemini 3.1 Flash};
+\node[box style, fill=api, text=white] (gemini_sdk) at (5.5, -5.5) {google-generativeai SDK};
+
+\draw[arrow] (emotion_handler) -- (gemini_api);
+\draw[arrow] (gemini_api) -- (gemini_sdk);
+
+% ====================== RESPONSE BUILDER ======================
+\node[box style, fill=backend, text=white] (response_builder) at (2, -8.5) {Response Builder};
+
+\node[box style, fill=backend, text=white] (strategy) at (-1, -9.5) {Strategy (emotion\_strategy)};
+\node[box style, fill=backend, text=white] (coaching) at (2, -9.5) {AI Coaching (gemini\_coaching)};
+\node[box style, fill=backend, text=white] (formatting) at (5, -9.5) {Formatting \& Display};
+
+\draw[arrow] (positive) -- (response_builder);
+\draw[arrow] (negative) -- (response_builder);
+\draw[arrow] (ambiguous) -- (response_builder);
+\draw[arrow] (gemini_sdk) -- (response_builder);
+
+\draw[arrow] (response_builder) -- (strategy);
+\draw[arrow] (response_builder) -- (coaching);
+\draw[arrow] (response_builder) -- (formatting);
+
+% ====================== FRONTEND DISPLAY ======================
+\node[box style, fill=frontend, text=white] (display) at (2, -10.5) {Chat Message Display};
+
+\draw[arrow] (formatting) -- (display);
+
+% ====================== DATABASE LAYER ======================
+\node[box style, fill=database, text=white] (sqlite) at (-4, -3) {SQLite Database};
+
+\node[box style, fill=database, text=white] (users_table) at (-5.5, -4.5) {users};
+\node[box style, fill=database, text=white] (sessions_table) at (-4, -4.5) {sessions};
+\node[box style, fill=database, text=white] (quiz_table) at (-2.5, -4.5) {quiz\_attempts};
+\node[box style, fill=database, text=white] (responses_table) at (-5.5, -5.5) {quiz\_responses};
+\node[box style, fill=database, text=white] (chat_table) at (-4, -5.5) {chat\_history};
+\node[box style, fill=database, text=white] (mood_table) at (-2.5, -5.5) {mood\_reports};
+
+\draw[arrow] (auth_route) -- (sqlite);
+\draw[arrow] (quiz) -- (sqlite);
+\draw[arrow] (emotional) -- (sqlite);
+
+\draw[arrow] (sqlite) -- (users_table);
+\draw[arrow] (sqlite) -- (sessions_table);
+\draw[arrow] (sqlite) -- (quiz_table);
+\draw[arrow] (sqlite) -- (responses_table);
+\draw[arrow] (sqlite) -- (chat_table);
+\draw[arrow] (sqlite) -- (mood_table);
+
+\end{tikzpicture}
+
+\newpage
+
+\section*{User Journey Flow}
+
+\begin{tikzpicture}[
+    node distance=2cm,
+    every node/.style={rectangle, thick, draw=black, rounded corners=5pt, text centered, font=\small},
+    box style/.style={minimum width=3cm, minimum height=0.8cm},
+    decision/.style={diamond, thick, draw=black, text centered, minimum width=2cm},
+    arrow/.style={->, thick}
+]
+
+% ====================== PHASE 1: AUTHENTICATION ======================
+\node[box style, fill=frontend, text=white] (user_visits) {User Visits App};
+\node[decision] (logged_in) {Logged In?};
+\node[box style, fill=auth] (register) {Register};
+\node[box style, fill=auth] (login_page) {Login};
+\node[box style, fill=auth] (hash_pass) {Bcrypt Hash Password};
+
+\draw[arrow] (user_visits) -- (logged_in);
+\draw[arrow] (logged_in) -- node[above] {No} (register);
+\draw[arrow] (register) -- (hash_pass);
+\draw[arrow] (logged_in) -- node[above] {Yes} (login_page);
+\draw[arrow] (login_page) -- (hash_pass);
+
+% ====================== PHASE 2: QUIZ ======================
+\node[box style, fill=backend, text=white] (phase1_quiz) at (0, -3) {Phase 1: Initial Quiz};
+\node[box style, fill=backend, text=white] (user_answers) at (-2, -4.5) {User Answers 11 Questions};
+\node[box style, fill=backend, text=white] (detect_mood) at (0, -4.5) {Detect Initial Mood};
+\node[box style, fill=backend, text=white] (save_mood) at (2, -4.5) {Save to mood\_reports Table};
+
+\draw[arrow] (hash_pass) -- (phase1_quiz);
+\draw[arrow] (phase1_quiz) -- (user_answers);
+\draw[arrow] (user_answers) -- (detect_mood);
+\draw[arrow] (detect_mood) -- (save_mood);
+
+% ====================== PHASE 3: CHAT ======================
+\node[box style, fill=frontend, text=white] (dashboard_show) at (0, -6.5) {Dashboard Loaded};
+
+\node[box style, fill=frontend, text=white] (user_types) at (0, -8) {User Types Message};
+\node[arrow, line width=3pt] (arrow1) {};
+
+\node[box style, fill=ml] (send_to_api) at (0, -9.5) {Send to /api/emotional-guidance};
+\node[box style, fill=ml] (emotion_detect) at (-2.5, -11) {Detect Emotion (RoBERTa)};
+\node[box style, fill=ml] (get_strategy) at (0, -11) {Get Strategy (28 Handlers)};
+\node[box style, fill=ml] (call_gemini) at (2.5, -11) {Call Gemini API};
+
+\draw[arrow] (save_mood) -- (dashboard_show);
+\draw[arrow] (dashboard_show) -- (user_types);
+\draw[arrow] (user_types) -- (send_to_api);
+\draw[arrow] (send_to_api) -- (emotion_detect);
+\draw[arrow] (send_to_api) -- (get_strategy);
+\draw[arrow] (send_to_api) -- (call_gemini);
+
+% ====================== RESPONSE GENERATION ======================
+\node[box style, fill=backend, text=white] (build_response) at (0, -12.5) {Build Response};
+\node[box style, fill=backend, text=white] (format_html) at (0, -14) {Format as HTML (12 Fields)};
+\node[box style, fill=frontend, text=white] (display_message) at (0, -15.5) {Display in Chat Bubble};
+
+\draw[arrow] (emotion_detect) -- (build_response);
+\draw[arrow] (get_strategy) -- (build_response);
+\draw[arrow] (call_gemini) -- (build_response);
+\draw[arrow] (build_response) -- (format_html);
+\draw[arrow] (format_html) -- (display_message);
+
+% ====================== PERSISTENCE ======================
+\node[box style, fill=database, text=white] (save_chat) at (2.5, -14) {Save to chat\_history};
+\draw[arrow] (format_html) -- (save_chat);
+
+\end{tikzpicture}
+
+\newpage
+
+\section*{Technical Stack Summary}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Component} & \textbf{Technology} & \textbf{Version/Details} \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Frontend}} \\
+\hline
+Template Engine & Jinja2 & Flask Template \\
+CSS Framework & Tailwind CSS & CDN-loaded \\
+JavaScript & Vanilla JS & No framework \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Backend}} \\
+\hline
+Framework & Flask & 3.0 \\
+Language & Python & 3.11 \\
+Authentication & Werkzeug + Bcrypt & Password hashing \\
+\hline
+\multicolumn{3}{|c|}{\textbf{ML/AI}} \\
+\hline
+Transformers & Hugging Face & 4.40 \\
+Model & SamLowe/roberta-base-go\_emotions & 28 emotions \\
+Framework & PyTorch & CPU mode \\
+Generative AI & google-generativeai SDK & Gemini 3.1 Flash \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Database}} \\
+\hline
+Database & SQLite & 3 \\
+Tables & 6 tables & users, sessions, quiz\_attempts, quiz\_responses, \\
+ &  & chat\_history, mood\_reports \\
+\hline
+\multicolumn{3}{|c|}{\textbf{Deployment}} \\
+\hline
+ML Inference & CPU & No GPU required \\
+API Tier & Google AI Studio & Free tier (educational) \\
+Session Store & In-memory & Server restart clears sessions \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Data Flow - Message Processing}
+
+\begin{verbatim}
+User Input
+    ↓
+[Flask Route: /api/emotional-guidance]
+    ↓
+[User Input Validation]
+    ↓
+[Emotion Detection Pipeline]
+    ├─ RoBERTa Model (28 emotions)
+    ├─ Confidence Scoring
+    ├─ Keyword Correction Layer
+    └─ Emotion Classification
+    ↓
+[Get Emotion Strategy]
+    ├─ 28 Emotion Handlers
+    ├─ Return 12-field Dictionary:
+    │  1. emotion (label)
+    │  2. strategy (name)
+    │  3. technique (name)
+    │  4. technique_explanation
+    │  5. simple_explanation
+    │  6. why_it_works
+    │  7. generic_task
+    │  8. research_goal
+    │  9. message (motivational)
+    │  10. motivational_line (quote)
+    │  11. task (action item)
+    │  12. reference (citations)
+    └─ task variant (random selected)
+    ↓
+[Call Gemini API]
+    ├─ Send: emotion + context + message
+    ├─ Receive: coaching summary
+    ├─ Parse: bullet points + full response
+    └─ Format: HTML structure
+    ↓
+[Build Final Response]
+    ├─ Main emotion message (bold)
+    ├─ Green box (Strategy section)
+    │  ├─ Simple explanation
+    │  ├─ Learn More button (expandable)
+    │  └─ Strategy details
+    ├─ Purple box (AI Coaching)
+    │  ├─ Main coaching summary
+    │  ├─ Key Action Points (bullets)
+    │  └─ Read Full Coaching button
+    └─ Interactive elements
+    ↓
+[Display in Chat]
+    ├─ Robot avatar + message bubble
+    ├─ Left-aligned (AI message)
+    ├─ Auto-scroll to newest
+    └─ Save to localStorage
+    ↓
+[Update Mood Display]
+    ├─ Update header emoji
+    ├─ Update emotion name
+    └─ Save currentMood to localStorage
+    ↓
+[Store in Database]
+    ├─ INSERT chat_history
+    ├─ INSERT mood_reports
+    └─ Reference user_id + session_id
+\end{verbatim}
+
+\section*{Database Schema}
+
+\begin{verbatim}
+users table
+├─ id (PRIMARY KEY)
+├─ email (UNIQUE)
+├─ username
+├─ password (bcrypt hashed)
+└─ created_at (TIMESTAMP)
+
+sessions table
+├─ id (PRIMARY KEY)
+├─ user_id (FOREIGN KEY)
+├─ session_name
+├─ status
+├─ created_at
+└─ last_quiz_at
+
+quiz_attempts table
+├─ id (PRIMARY KEY)
+├─ session_id (FOREIGN KEY)
+├─ user_id (FOREIGN KEY)
+├─ attempt_number
+├─ primary_emotion
+├─ emotions_json
+└─ timestamp
+
+quiz_responses table
+├─ id (PRIMARY KEY)
+├─ user_id (FOREIGN KEY)
+├─ quiz_attempt_id (FOREIGN KEY)
+├─ question_id
+├─ response
+├─ emotion_detected
+├─ score
+└─ timestamp
+
+chat_history table
+├─ id (PRIMARY KEY)
+├─ user_id (FOREIGN KEY)
+├─ session_id (FOREIGN KEY)
+├─ user_message
+├─ ai_response
+├─ primary_emotion
+└─ timestamp
+
+mood_reports table
+├─ id (PRIMARY KEY)
+├─ user_id (FOREIGN KEY)
+├─ session_id (FOREIGN KEY)
+├─ primary_emotion
+├─ emotions_detected
+├─ recommendations
+└─ timestamp
+\end{verbatim}
+
+\section*{Error Handling Flow}
+
+\begin{itemize}
+    \item \textbf{Authentication Errors}: Return JSON with success: false + message
+    \item \textbf{Emotion Detection Errors}: Fall back to "neutral" emotion handler
+    \item \textbf{Gemini API Errors}: Return cached response or simplified explanation
+    \item \textbf{Database Errors}: Log error, continue serving frontend
+    \item \textbf{Invalid Input}: Validate and sanitize before processing
+\end{itemize}
+
+\end{document}

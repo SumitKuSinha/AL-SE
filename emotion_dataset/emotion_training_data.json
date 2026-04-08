@@ -1,0 +1,58 @@
+[
+  {
+    "text": "I cheated on that quiz and I feel terrible about it.",
+    "emotion": "remorse",
+    "source": "feedback",
+    "context": "academic_dishonesty",
+    "date_added": "2026-04-06T19:07:30.900110"
+  },
+  {
+    "text": "I copied the homework and I regret it deeply.",
+    "emotion": "remorse",
+    "source": "submission_note",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900188"
+  },
+  {
+    "text": "Everyone keeps texting me while I'm studying. It's killing my focus.",
+    "emotion": "annoyance",
+    "source": "feedback",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900272"
+  },
+  {
+    "text": "The constant notifications are interrupting my work.",
+    "emotion": "annoyance",
+    "source": "forum_post",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900370"
+  },
+  {
+    "text": "I'm terrified I'll fail this exam. My heart is racing.",
+    "emotion": "fear",
+    "source": "helpdesk_chat",
+    "context": "exam_stress",
+    "date_added": "2026-04-06T19:07:30.900449"
+  },
+  {
+    "text": "I finally understood this concept! I'm so proud of myself.",
+    "emotion": "pride",
+    "source": "feedback",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900531"
+  },
+  {
+    "text": "This explanation makes absolutely no sense to me.",
+    "emotion": "confusion",
+    "source": "forum_post",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900607"
+  },
+  {
+    "text": "Great explanation! That really helped me understand.",
+    "emotion": "approval",
+    "source": "feedback",
+    "context": "",
+    "date_added": "2026-04-06T19:07:30.900682"
+  }
+]

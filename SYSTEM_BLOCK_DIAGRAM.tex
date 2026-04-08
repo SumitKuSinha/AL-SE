@@ -1,0 +1,147 @@
+\documentclass[12pt]{article}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+\usepackage[margin=1cm]{geometry}
+\usepackage{xcolor}
+
+\definecolor{frontend}{RGB}{100, 150, 255}
+\definecolor{backend}{RGB}{150, 200, 100}
+\definecolor{ml}{RGB}{255, 180, 100}
+\definecolor{database}{RGB}{200, 100, 150}
+\definecolor{api}{RGB}{100, 200, 200}
+
+\title{Mood Chat Assistant - System Architecture Overview}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\section*{System Architecture Diagram}
+
+\begin{tikzpicture}[
+    node distance=2.5cm,
+    every node/.style={rectangle, thick, draw=black, rounded corners=8pt, text centered, font=\small},
+    box style/.style={minimum width=3.5cm, minimum height=1.2cm},
+    arrow/.style={->, thick, color=black, line width=2pt}
+]
+
+% ====================== LAYER 1: USER INTERFACE ======================
+\node[box style, fill=frontend, text=white, font=\large\bfseries] (ui) at (3, 8) {User Interface\\(Web Frontend)};
+\node[box style, fill=frontend, text=white, font=\small] (ui_desc) at (3, 6.5) {Jinja2 Templates\\Tailwind CSS\\Vanilla JavaScript};
+
+% ====================== LAYER 2: API BACKEND ======================
+\node[box style, fill=backend, text=white, font=\large\bfseries] (api) at (3, 4) {REST API\\(Flask 3.0)};
+\node[box style, fill=backend, text=white, font=\small] (api_desc) at (3, 2.5) {Route Handler\\Request Processing\\Response Building};
+
+% ====================== LAYER 3: EMOTION DETECTION ======================
+\node[box style, fill=ml, text=white, font=\large\bfseries] (emotion) at (0, 0) {Emotion Detection\\(RoBERTa)};
+\node[box style, fill=ml, text=white, font=\small] (emotion_desc) at (0, -1.5) {28 Emotion Classes\\Confidence Scoring\\Keyword Correction};
+
+% ====================== LAYER 4: GENERATIVE AI ======================
+\node[box style, fill=api, text=white, font=\large\bfseries] (gemini) at (6, 0) {Generative AI\\(Gemini API)};
+\node[box style, fill=api, text=white, font=\small] (gemini_desc) at (6, -1.5) {Coaching Generation\\Context-Aware\\Adaptive Responses};
+
+% ====================== LAYER 5: DATABASE ======================
+\node[box style, fill=database, text=white, font=\large\bfseries] (db) at (3, -3.5) {Data Storage\\(SQLite)};
+\node[box style, fill=database, text=white, font=\small] (db_desc) at (3, -5) {User Profiles\\Chat History\\Mood Reports};
+
+% ====================== ARROWS: DATA FLOW ======================
+\draw[arrow] (ui) -- (api);
+\draw[arrow] (api) -- (emotion);
+\draw[arrow] (api) -- (gemini);
+\draw[arrow] (emotion) -- (api);
+\draw[arrow] (gemini) -- (api);
+\draw[arrow] (api) -- (db);
+\draw[arrow] (db) -- (api);
+
+% ====================== ANNOTATIONS ======================
+\node[font=\tiny, text=gray] at (2, 6) {User Input};
+\node[font=\tiny, text=gray] at (4, 6) {Response};
+
+\node[font=\tiny, text=gray] at (1.2, 2) {Text};
+\node[font=\tiny, text=gray] at (4.8, 2) {Context};
+
+\node[font=\tiny, text=gray] at (0.5, -0.7) {Emotion};
+\node[font=\tiny, text=gray] at (5.5, -0.7) {Coaching};
+
+\node[font=\tiny, text=gray] at (1.5, -3) {Save/Load};
+\node[font=\tiny, text=gray] at (4.5, -3) {Data};
+
+\end{tikzpicture}
+
+\section*{Data Flow Description}
+
+\begin{enumerate}
+    \item \textbf{User Input}: Student provides emotional statement via web interface
+    \item \textbf{API Processing}: Flask backend receives request and validates input
+    \item \textbf{Emotion Detection}: RoBERTa model classifies emotion with confidence scoring
+    \item \textbf{Coaching Generation}: Gemini API generates personalized response based on emotion
+    \item \textbf{Response Assembly}: Backend combines emotion strategy with AI coaching
+    \item \textbf{Data Persistence}: Chat history and mood reports saved to database
+    \item \textbf{UI Display}: Formatted response displayed in chat interface
+\end{enumerate}
+
+\section*{Key Components}
+
+\subsection*{Frontend Layer}
+\begin{itemize}
+    \item Responsive web interface built with Jinja2 templates
+    \item Styling via Tailwind CSS for modern UI/UX
+    \item Vanilla JavaScript for interactive features and API communication
+\end{itemize}
+
+\subsection*{Backend Layer}
+\begin{itemize}
+    \item Flask 3.0 web framework handling HTTP requests
+    \item Multiple endpoints: authentication, emotion guidance, quiz, study planner
+    \item Session management and request validation
+\end{itemize}
+
+\subsection*{ML Pipeline}
+\begin{itemize}
+    \item RoBERTa-base model pretrained on GoEmotions dataset
+    \item 28-dimensional emotion classification with continuous scores
+    \item Keyword-based correction layer for improved accuracy
+\end{itemize}
+
+\subsection*{Generative AI Integration}
+\begin{itemize}
+    \item Google Gemini 3.1 Flash for coaching response generation
+    \item Context-aware prompts combining emotion and user input
+    \item Structured output formatting for research-backed strategies
+\end{itemize}
+
+\subsection*{Data Layer}
+\begin{itemize}
+    \item SQLite database with 6 normalized tables
+    \item User authentication with bcrypt password hashing
+    \item Complete chat and mood history tracking
+\end{itemize}
+
+\newpage
+
+\section*{System Properties}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Property} & \textbf{Value} \\
+\hline
+Programming Language & Python 3.11 \\
+Web Framework & Flask 3.0 \\
+ML Framework & PyTorch (CPU) \\
+Emotion Classes & 28 (GoEmotions) \\
+Model & SamLowe/roberta-base-go\_emotions \\
+Generative AI & Gemini 3.1 Flash \\
+Database & SQLite 3 \\
+Authentication & Bcrypt hashing \\
+Frontend Framework & Vanilla JS + Tailwind CSS \\
+Deployment & CPU-only (no GPU required) \\
+\hline
+\end{tabular}
+\end{table}
+
+\end{document}

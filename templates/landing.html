@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AL-SE - Study Smarter with Emotion-Aware AI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #e2e8f0;
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px) saturate(180%);
+            padding: 18px 0;
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.1);
+            z-index: 100;
+            animation: navSlideDown 0.6s ease-out;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 60px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .nav-container > div:last-child {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .logo {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 0.5px;
+        }
+
+        nav a {
+            color: #e2e8f0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        nav a:not(.btn):hover {
+            color: #60a5fa;
+        }
+
+        nav a:not(.btn)::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            transition: width 0.3s ease;
+        }
+
+        nav a:not(.btn):hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 60px 40px;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.15) 0%, transparent 100%);
+            gap: 60px;
+        }
+
+        .hero-left {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-right {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lottie-container {
+            width: 100%;
+            height: 500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero-content h1 {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1.1;
+            text-align: left;
+        }
+
+        .hero-content p {
+            font-size: 24px;
+            color: #94a3b8;
+            margin-bottom: 40px;
+            max-width: 600px;
+            text-align: left;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(59, 130, 246, 0.4);
+        }
+
+        /* Navbar button special styling */
+        nav .btn-primary {
+            padding: 12px 28px !important;
+            font-size: 14px !important;
+            background: linear-gradient(135deg, #3b82f6, #2563eb) !important;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3) !important;
+            transition: all 0.3s ease !important;
+            position: relative;
+            overflow: hidden;
+        }
+
+        nav .btn-primary:hover {
+            transform: translateY(-3px) !important;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.5) !important;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: #60a5fa;
+            border: 2px solid #3b82f6;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Section Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 100px 40px;
+            background: linear-gradient(180deg, transparent 0%, rgba(59, 130, 246, 0.05) 100%);
+        }
+
+        .section-title {
+            font-size: 48px;
+            font-weight: 800;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .feature-card {
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            padding: 40px;
+            border-radius: 20px;
+            transition: all 0.3s;
+            backdrop-filter: blur(10px);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 30px;
+            height: 80px;
+            width: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3),
+                        inset 0 0 20px rgba(139, 92, 246, 0.2);
+            transition: all 0.3s;
+        }
+
+        .feature-card:nth-child(1) .feature-icon {
+            color: #60a5fa;
+        }
+
+        .feature-card:nth-child(2) .feature-icon {
+            color: #8b5cf6;
+        }
+
+        .feature-card:nth-child(3) .feature-icon {
+            color: #ec4899;
+        }
+
+        .feature-card:hover .feature-icon {
+            transform: scale(1.15) rotate(-5deg);
+            box-shadow: 0 0 50px currentColor,
+                        inset 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .feature-card h3 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #60a5fa;
+        }
+
+        .feature-card p {
+            color: #cbd5e1;
+            font-size: 16px;
+        }
+
+        /* How It Works */
+        .how-it-works {
+            padding: 100px 40px;
+            text-align: center;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+            position: relative;
+        }
+
+        .steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(59, 130, 246, 0.3) 25%, 
+                rgba(139, 92, 246, 0.3) 50%, 
+                rgba(59, 130, 246, 0.3) 75%, 
+                transparent 100%);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.2);
+            z-index: 0;
+            transform: translateY(-50%);
+        }
+
+        @media (max-width: 768px) {
+            .steps::before {
+                display: none;
+            }
+        }
+
+        .step {
+            background: rgba(30, 41, 59, 0.8);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s;
+            animation: slideUp 0.6s ease-out forwards;
+            position: relative;
+            z-index: 1;
+        }
+
+        .step:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .step:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .step:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .step:hover {
+            transform: translateY(-10px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.2);
+        }
+
+        .step-icon {
+            font-size: 48px;
+            height: 80px;
+            width: 80px;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.3),
+                        inset 0 0 20px rgba(139, 92, 246, 0.2);
+            transition: all 0.3s;
+            color: #60a5fa;
+        }
+
+        .step:nth-child(2) .step-icon {
+            color: #8b5cf6;
+        }
+
+        .step:nth-child(3) .step-icon {
+            color: #ec4899;
+        }
+
+        .step:hover .step-icon {
+            transform: scale(1.15) rotate(-5deg);
+            box-shadow: 0 0 50px currentColor,
+                        inset 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .step-number {
+            font-size: 72px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 20px 0;
+            text-shadow: 0 0 40px rgba(59, 130, 246, 0.4);
+            filter: drop-shadow(0 0 20px rgba(139, 92, 246, 0.3));
+        }
+
+        .step p {
+            font-size: 18px;
+            color: #cbd5e1;
+        }
+
+        /* Comparison Section */
+        .comparison {
+            padding: 100px 40px;
+            background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, transparent 100%);
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-top: 80px;
+        }
+
+        .comparison-item {
+            background: rgba(30, 41, 59, 0.7);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 20px;
+            padding: 45px 35px;
+            transition: all 0.3s ease;
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+            position: relative;
+        }
+
+        .comparison-item:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .comparison-item:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .comparison-item:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        .comparison-item:nth-child(4) {
+            animation-delay: 0.4s;
+        }
+
+        .comparison-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .comparison-item h3 {
+            font-size: 22px;
+            margin-bottom: 35px;
+            color: #60a5fa;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comparison-icon {
+            font-size: 28px;
+            width: 45px;
+            height: 45px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 12px;
+            flex-shrink: 0;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-item:nth-child(1) .comparison-icon { color: #60a5fa; }
+        .comparison-item:nth-child(2) .comparison-icon { color: #8b5cf6; }
+        .comparison-item:nth-child(3) .comparison-icon { color: #ec4899; }
+        .comparison-item:nth-child(4) .comparison-icon { color: #f59e0b; }
+
+        .comparison-item:hover .comparison-icon {
+            transform: scale(1.15);
+        }
+
+        .comparison-other {
+            background: rgba(64, 74, 88, 0.4);
+            border: 1.5px solid rgba(100, 116, 139, 0.4);
+            padding: 16px 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #94a3b8;
+            line-height: 1.5;
+            transition: all 0.3s ease;
+        }
+
+        .comparison-al-se {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.15));
+            border: 2px solid rgba(59, 130, 246, 0.6);
+            padding: 16px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            color: #e2e8f0;
+            line-height: 1.5;
+            font-weight: 500;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .comparison-item:hover .comparison-al-se {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.4),
+                        inset 0 0 15px rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.8);
+        }
+
+        .comparison-label {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .comparison-other .comparison-label {
+            color: #7a8699;
+        }
+
+        .comparison-al-se .comparison-label {
+            color: #60a5fa;
+        }
+
+        /* What You Get */
+        .what-you-get {
+            padding: 100px 40px;
+            background: linear-gradient(180deg, rgba(139, 92, 246, 0.1) 0%, rgba(59, 130, 246, 0.05) 100%);
+            border-top: 1px solid rgba(59, 130, 246, 0.1);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        .benefits {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            margin-top: 60px;
+        }
+
+        .benefit-card {
+            background: rgba(30, 41, 59, 0.6);
+            padding: 40px;
+            border-radius: 20px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s;
+        }
+
+        .benefit-card:hover {
+            transform: translateY(-10px);
+            border-color: rgba(59, 130, 246, 0.5);
+            background: rgba(30, 41, 59, 0.85);
+            box-shadow: 0 20px 50px rgba(59, 130, 246, 0.2);
+        }
+
+        .benefit-card h4 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            color: #60a5fa;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .benefit-icon {
+            font-size: 32px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.2));
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .benefit-card:nth-child(1) .benefit-icon {
+            color: #60a5fa;
+        }
+
+        .benefit-card:nth-child(2) .benefit-icon {
+            color: #8b5cf6;
+        }
+
+        .benefit-card:nth-child(3) .benefit-icon {
+            color: #ec4899;
+        }
+
+        .benefit-card:hover .benefit-icon {
+            transform: scale(1.1) rotate(-5deg);
+            box-shadow: 0 0 35px currentColor,
+                        inset 0 0 20px rgba(139, 92, 246, 0.3);
+        }
+
+        .benefit-list {
+            list-style: none;
+            color: #cbd5e1;
+        }
+
+        .benefit-list li {
+            padding: 15px 0;
+            padding-left: 30px;
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .benefit-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #10b981;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Disclaimer */
+        .disclaimer {
+            padding: 18px 24px;
+            margin: 60px auto;
+            background: rgba(245, 158, 11, 0.06);
+            border-left: 2px solid #f59e0b;
+            border-radius: 8px;
+            max-width: 900px;
+        }
+
+        .disclaimer p {
+            font-size: 14px;
+            color: #d97706;
+            text-align: center;
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .disclaimer strong {
+            color: #b45309;
+            font-weight: 600;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            padding: 120px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.25) 0%, rgba(139, 92, 246, 0.2) 50%, rgba(236, 72, 153, 0.15) 100%);
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .cta-section h2 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 800;
+        }
+
+        .cta-section p {
+            font-size: 20px;
+            color: #cbd5e1;
+            margin-bottom: 50px;
+            max-width: 650px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        .cta-button-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .cta-section .btn-primary {
+            padding: 20px 60px;
+            font-size: 20px;
+            font-weight: 700;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(59, 130, 246, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .cta-section .btn-primary:hover {
+            transform: translateY(-4px) scale(1.05);
+            box-shadow: 0 20px 60px rgba(59, 130, 246, 0.5);
+        }
+
+        .cta-subtext {
+            font-size: 14px;
+            color: #94a3b8;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 23, 42, 0.95);
+            padding: 40px;
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            text-align: center;
+            color: #64748b;
+        }
+
+        footer p {
+            margin: 10px 0;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                flex-direction: column;
+                min-height: auto;
+                gap: 40px;
+            }
+
+            .hero-left {
+                text-align: center;
+            }
+
+            .hero-right {
+                min-height: 300px;
+                width: 100%;
+            }
+
+            .lottie-container {
+                height: 300px;
+                width: 100%;
+            }
+
+            .hero-content h1 {
+                font-size: 48px;
+                text-align: center;
+            }
+
+            .hero-content p {
+                font-size: 18px;
+                text-align: center;
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-buttons {
+                justify-content: center;
+            }
+
+            .section-title {
+                font-size: 36px;
+            }
+
+            nav {
+                padding: 15px 0;
+            }
+
+            .nav-container {
+                padding: 0 20px;
+            }
+
+            nav a {
+                margin-left: 20px;
+                font-size: 14px;
+            }
+
+            .features, .how-it-works, .what-you-get, .cta-section {
+                padding: 60px 20px;
+            }
+
+            .container {
+                padding: 0 20px;
+            }
+
+            .btn {
+                padding: 12px 30px;
+                font-size: 16px;
+            }
+        }
+
+        /* Animations */
+        @keyframes navSlideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(59, 130, 246, 0.3),
+                            inset 0 0 15px rgba(139, 92, 246, 0.1);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(59, 130, 246, 0.5),
+                            inset 0 0 25px rgba(139, 92, 246, 0.2);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .fade-in {
+            animation: slideUp 0.6s ease-out forwards;
+        }
+
+        /* Feature cards animation */
+        .feature-card {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .features-grid .feature-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .features-grid .feature-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .features-grid .feature-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Benefit cards animation */
+        .benefit-card {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .benefits .benefit-card:nth-child(1) {
+            animation-delay: 0.1s;
+        }
+
+        .benefits .benefit-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .benefits .benefit-card:nth-child(3) {
+            animation-delay: 0.3s;
+        }
+
+        /* Icon glow animation */
+        .feature-icon, .benefit-icon, .step-icon {
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        /* CTA button animation */
+        .cta-section .btn-primary {
+            animation: slideUp 0.6s ease-out 0.3s forwards;
+            opacity: 0;
+            position: relative;
+        }
+
+        .cta-section .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            transition: left 0.5s ease;
+        }
+
+        .cta-section .btn-primary:hover::before {
+            left: 100%;
+        }
+
+        /* Heading animations */
+        .section-title {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+        }
+
+        .features .section-title {
+            animation-delay: 0.05s;
+        }
+
+        .how-it-works .section-title {
+            animation-delay: 0.05s;
+        }
+
+        .what-you-get .section-title {
+            animation-delay: 0.05s;
+        }
+
+        .cta-section h2 {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+            animation-delay: 0.1s;
+        }
+
+        .cta-section > .container > p {
+            animation: slideUp 0.6s ease-out forwards;
+            opacity: 0;
+            animation-delay: 0.2s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Lottie Script -->
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+    <!-- Navigation -->
+    <nav>
+        <div class="nav-container">
+            <div class="logo"><i class="fas fa-brain" style="margin-right: 8px; color: #3b82f6;"></i>AL-SE</div>
+            <div>
+                <a href="#features">Features</a>
+                <a href="#how">How It Works</a>
+                <a href="/login" class="btn btn-primary">Get Started</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-left">
+            <div class="hero-content">
+                <h1>Study Smarter with Emotion-Aware AI</h1>
+                <p>Your mood affects your learning. AL-SE understands your emotions and guides you with personalized study strategies.</p>
+                <div class="hero-buttons">
+                    <a href="/register" class="btn btn-primary">Get Started Free</a>
+                    <a href="/login" class="btn btn-secondary">Sign In</a>
+                </div>
+            </div>
+        </div>
+        <div class="hero-right">
+            <div class="lottie-container">
+                <lottie-player
+                    src="https://assets2.lottiefiles.com/packages/lf20_jcikwtux.json"
+                    background="transparent"
+                    speed="1"
+                    style="width: 100%; height: 100%;"
+                    autoplay
+                    loop>
+                </lottie-player>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features" id="features">
+        <div class="container">
+            <h2 class="section-title">Why AL-SE is Powerful</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-heart"></i>
+                    </div>
+                    <h3>28 Emotions Detected</h3>
+                    <p>Advanced AI recognizes a wide range of emotional states for better understanding of your learning needs.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-book"></i>
+                    </div>
+                    <h3>Personalized Study Plans</h3>
+                    <p>Get customized learning strategies tailored specifically to your emotional state and goals.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-wand-magic-sparkles"></i>
+                    </div>
+                    <h3>Real-time AI Guidance</h3>
+                    <p>Instant responses and support from our AI coach whenever you need help with your learning journey.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="how-it-works" id="how">
+        <div class="container">
+            <h2 class="section-title">How AL-SE Works</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <div class="step-number">1</div>
+                    <p><strong>Share Your Thoughts</strong><br>Tell us how you're feeling and what challenges you're facing.</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="step-number">2</div>
+                    <p><strong>AI Detects Emotion</strong><br>Our AI analyzes your message and identifies your emotional state.</p>
+                </div>
+                <div class="step">
+                    <div class="step-icon">
+                        <i class="fas fa-lightbulb"></i>
+                    </div>
+                    <div class="step-number">3</div>
+                    <p><strong>Get Smart Plan</strong><br>Receive a personalized study strategy designed for you.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparison Section -->
+    <section class="comparison">
+        <div class="container">
+            <h2 class="section-title">Why AL-SE is Different</h2>
+            <p style="text-align: center; font-size: 18px; color: #cbd5e1; margin-bottom: 50px; max-width: 700px; margin-left: auto; margin-right: auto;">Not just another chatbot. AL-SE understands emotions and creates personalized learning strategies.</p>
+            <div class="comparison-grid">
+                <div class="comparison-item">
+                    <h3><span class="comparison-icon"><i class="fas fa-heart"></i></span>Emotion-Based</h3>
+                    <div class="comparison-other">
+                        <span class="comparison-label">Other AI</span>
+                        Generic answers for everyone
+                    </div>
+                    <div class="comparison-al-se">
+                        <span class="comparison-label">AL-SE</span>
+                        Detects emotions, adapts instantly
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <h3><span class="comparison-icon"><i class="fas fa-book-open"></i></span>Structured Plans</h3>
+                    <div class="comparison-other">
+                        <span class="comparison-label">Other AI</span>
+                        Answers individual questions
+                    </div>
+                    <div class="comparison-al-se">
+                        <span class="comparison-label">AL-SE</span>
+                        Complete study plans with timelines
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <h3><span class="comparison-icon"><i class="fas fa-brain"></i></span>Psychology-Based</h3>
+                    <div class="comparison-other">
+                        <span class="comparison-label">Other AI</span>
+                        Statistical patterns only
+                    </div>
+                    <div class="comparison-al-se">
+                        <span class="comparison-label">AL-SE</span>
+                        Built on learning science
+                    </div>
+                </div>
+
+                <div class="comparison-item">
+                    <h3><span class="comparison-icon"><i class="fas fa-graduation-cap"></i></span>For Students</h3>
+                    <div class="comparison-other">
+                        <span class="comparison-label">Other AI</span>
+                        General purpose tools
+                    </div>
+                    <div class="comparison-al-se">
+                        <span class="comparison-label">AL-SE</span>
+                        Built specifically for students
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- What You Get -->
+    <section class="what-you-get">
+        <div class="container">
+            <h2 class="section-title">Everything You Need</h2>
+            <div class="benefits">
+                <div class="benefit-card">
+                    <h4><span class="benefit-icon"><i class="fas fa-comments"></i></span>Smart Chat Coach</h4>
+                    <p>Real conversations with an AI coach. Get instant emotional support and study strategies.</p>
+                    <ul class="benefit-list">
+                        <li>Real-time emotional support</li>
+                        <li>Instant study strategies</li>
+                        <li>Psychology-backed advice</li>
+                    </ul>
+                </div>
+                <div class="benefit-card">
+                    <h4><span class="benefit-icon"><i class="fas fa-book"></i></span>Study Planner</h4>
+                    <p>AI-powered study plans with day-by-day schedules, resources, and clear milestones.</p>
+                    <ul class="benefit-list">
+                        <li>Day-by-day schedule</li>
+                        <li>Specific time slots</li>
+                        <li>Resource recommendations</li>
+                    </ul>
+                </div>
+                <div class="benefit-card">
+                    <h4><span class="benefit-icon"><i class="fas fa-chart-line"></i></span>Progress Tracking</h4>
+                    <p>Monitor your emotional journey and see how you improve as you achieve your goals.</p>
+                    <ul class="benefit-list">
+                        <li>Emotion history</li>
+                        <li>Progress metrics</li>
+                        <li>Goal tracking</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Disclaimer -->
+    <section class="disclaimer">
+        <p><i class="fas fa-circle-exclamation" style="margin-right: 8px;"></i><strong>Heads Up:</strong> This tool helps with learning and emotional support. It's not a substitute for professional medical or mental health advice. If you need professional help, please reach out to a qualified counselor.</p>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2>Start Learning Smarter Today</h2>
+            <p>Join students who are using AI-powered emotion recognition to transform their study habits and achieve better results.</p>
+            <div class="cta-button-wrapper">
+                <a href="/register" class="btn btn-primary">Get Started Free</a>
+                <p class="cta-subtext">No credit card required • Takes 2 minutes to sign up</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AL-SE. All rights reserved.</p>
+            <p>Built with ❤️ at VIT Chennai | SET Conference Project</p>
+        </div>
+    </footer>
+</body>
+</html>

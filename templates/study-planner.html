@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Study Planner - Create Your Plan</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .input-helper {
+            font-size: 0.85rem;
+            color: #999;
+            margin-top: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 30px;
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-header {
+            background: linear-gradient(135deg, #00c853 0%, #00b347 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .result-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .plan-info {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .info-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .week-plan {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .week-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+        }
+
+        .topic-item {
+            background: white;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topic-name {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .schedule-item {
+            background: white;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .schedule-time {
+            background: #f0f4ff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #667eea;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        .schedule-content {
+            flex: 1;
+        }
+
+        .schedule-action {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .schedule-details {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .schedule-resource {
+            font-size: 0.85rem;
+            color: #667eea;
+            font-style: italic;
+        }
+
+        .schedule-duration {
+            background: #e8f0ff;
+            color: #667eea;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-left: 8px;
+        }
+
+        .schedule-type-learning {
+            border-left-color: #2196F3;
+        }
+
+        .schedule-type-practice {
+            border-left-color: #4CAF50;
+        }
+
+        .schedule-type-project {
+            border-left-color: #FF9800;
+        }
+
+        .schedule-type-break {
+            border-left-color: #9C27B0;
+        }
+
+        .schedule-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .badge-learning {
+            background: #BBDEFB;
+            color: #1565C0;
+        }
+
+        .badge-practice {
+            background: #C8E6C9;
+            color: #2E7D32;
+        }
+
+        .badge-project {
+            background: #FFE0B2;
+            color: #E65100;
+        }
+
+        .badge-break {
+            background: #E1BEE7;
+            color: #6A1B9A;
+        }
+
+        .mood-tips {
+            background: #fff9e6;
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-top: 5px;
+        }
+
+        .mood-tip-item {
+            font-size: 0.9rem;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .mood-tip-item::before {
+            content: "💡 ";
+            margin-right: 5px;
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #e0e0e0;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .back-btn:hover {
+            background: #d0d0d0;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📚 Study Planner</h1>
+            <p>Create a personalized study plan tailored to your goals</p>
+        </div>
+
+        <div class="form-card">
+            <!-- Error Message -->
+            <div class="error-message" id="errorMsg"></div>
+
+            <!-- Form Section -->
+            <div id="formSection">
+                <form id="plannerForm" onsubmit="generatePlan(event)">
+                    <div class="form-group">
+                        <label for="goal"> What do you want to master?</label>
+                        <input type="text" id="goal" placeholder="e.g., Calculus, Python, Spanish..." required>
+                        <div class="input-helper">Be specific about the subject or skill</div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="weeks"> How many weeks?</label>
+                            <input type="number" id="weeks" min="1" max="12" value="2" required>
+                            <div class="input-helper">2-12 weeks recommended</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="hoursPerWeek"> Hours per week?</label>
+                            <input type="number" id="hoursPerWeek" min="1" max="40" value="10" required>
+                            <div class="input-helper">Total study hours per week</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficulty"> Your current level?</label>
+                        <select id="difficulty" required>
+                            <option value="beginner">Beginner - Just starting out</option>
+                            <option value="intermediate" selected>Intermediate - Some experience</option>
+                            <option value="advanced">Advanced - Already skilled</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn"> Generate My Plan</button>
+                </form>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p style="margin-top: 15px; color: #666;">Creating your personalized plan...</p>
+                </div>
+            </div>
+
+            <!-- Result Section -->
+            <div class="result-container" id="resultContainer">
+                <div class="success-message" id="successMsg">
+                     Your study plan has been created successfully!
+                </div>
+
+                <div class="result-header">
+                    <h2 id="planGoal">Your Study Plan</h2>
+                    <p id="planSubtitle">Personalized study roadmap</p>
+                </div>
+
+                <div class="plan-info">
+                    <div class="info-box">
+                        <div class="info-label">Duration</div>
+                        <div class="info-value" id="infoDuration">2 weeks</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Per Week</div>
+                        <div class="info-value" id="infoHours">10 hours</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Level</div>
+                        <div class="info-value" id="infoLevel">Intermediate</div>
+                    </div>
+                </div>
+
+                <div id="weeksContainer"></div>
+
+                <div style="margin-top: 30px; text-align: center;">
+                    <button class="submit-btn" onclick="savePlanAndGoDashboard()">
+                        ✓ Save Plan & Go to Dashboard
+                    </button>
+                    <button class="back-btn" onclick="backToForm()">← Create Another Plan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generatePlan(event) {
+            event.preventDefault();
+
+            const goal = document.getElementById('goal').value;
+            const weeks = parseInt(document.getElementById('weeks').value);
+            const hoursPerWeek = parseInt(document.getElementById('hoursPerWeek').value);
+            const difficulty = document.getElementById('difficulty').value;
+
+            // Validate input
+            if (!goal || !weeks || !hoursPerWeek) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('formSection').style.display = 'none';
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('errorMsg').style.display = 'none';
+
+            // Send to backend
+            fetch('/create-study-plan', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    goal: goal,
+                    weeks: weeks,
+                    hours_per_week: hoursPerWeek,
+                    difficulty: difficulty
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    displayPlanResults(data);
+                } else {
+                    showError(data.error || 'Failed to create plan');
+                    resetForm();
+                }
+            })
+            .catch(err => {
+                showError('Error: ' + err.message);
+                resetForm();
+            });
+        }
+
+        function displayPlanResults(data) {
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('resultContainer').style.display = 'block';
+            document.getElementById('successMsg').style.display = 'block';
+
+            // Update header info
+            document.getElementById('planGoal').textContent = `Master ${data.goal}`;
+            document.getElementById('infoDuration').textContent = document.getElementById('weeks').value + ' weeks';
+            document.getElementById('infoHours').textContent = document.getElementById('hoursPerWeek').value + ' hours';
+            document.getElementById('infoLevel').textContent = document.getElementById('difficulty').value.charAt(0).toUpperCase() + document.getElementById('difficulty').value.slice(1);
+
+            // Display weeks and topics with DETAILED DAY-BY-DAY schedule
+            const weeksContainer = document.getElementById('weeksContainer');
+            weeksContainer.innerHTML = '';
+
+            if (data.plan && data.plan.plan) {
+                data.plan.plan.forEach(weekPlan => {
+                    const weekDiv = document.createElement('div');
+                    weekDiv.className = 'week-plan';
+                    weekDiv.innerHTML = `<div class="week-title">Week ${weekPlan.week}</div>`;
+
+                    weekPlan.topics.forEach(topic => {
+                        const topicDiv = document.createElement('div');
+                        topicDiv.className = 'topic-item';
+                        
+                        // Create detailed step-by-step schedule
+                        let scheduleHTML = '';
+                        if (topic.schedule && Array.isArray(topic.schedule)) {
+                            scheduleHTML = '<div class="detail-section"><span class="detail-label">📅 Day-by-Day Schedule</span>';
+                            topic.schedule.forEach(item => {
+                                const badgeClass = `badge-${item.type || 'learning'}`;
+                                const scheduleClass = `schedule-type-${item.type || 'learning'}`;
+                                scheduleHTML += `
+                                    <div class="schedule-item ${scheduleClass}">
+                                        <div class="schedule-time">${item.day}<br>${item.time}</div>
+                                        <div class="schedule-content">
+                                            <div class="schedule-action">${item.action} <span class="schedule-badge ${badgeClass}">${(item.type || 'learning').toUpperCase()}</span></div>
+                                            <div class="schedule-resource">📍 ${item.resource}</div>
+                                            <div class="schedule-details"><strong>${item.duration}</strong></div>
+                                        </div>
+                                    </div>
+                                `;
+                            });
+                            scheduleHTML += '</div>';
+                        }
+
+                        // Create learning and practice phase info
+                        let phaseHTML = '';
+                        if (topic.learning_phase || topic.practice_phase) {
+                            phaseHTML = '<div class="detail-section"><span class="detail-label">🎯 Study Phases</span>';
+                            if (topic.learning_phase) {
+                                phaseHTML += `<div class="detail-content"><strong>Learning Phase:</strong> ${topic.learning_phase}</div>`;
+                            }
+                            if (topic.practice_phase) {
+                                phaseHTML += `<div class="detail-content"><strong>Practice Phase:</strong> ${topic.practice_phase}</div>`;
+                            }
+                            phaseHTML += '</div>';
+                        }
+
+                        // Create topic HTML
+                        const topicHTML = `
+                            <div style="width: 100%;">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                                    <div>
+                                        <div class="topic-name"> ${topic.name}</div>
+                                        ${topic.objective ? `<div style="font-size: 0.85rem; color: #666; margin-top: 4px;">${topic.objective}</div>` : ''}
+                                    </div>
+                                    <div class="topic-hours">${topic.total_hours} hrs</div>
+                                </div>
+                                
+                                <div class="topic-details">
+                                    ${scheduleHTML}
+                                    ${phaseHTML}
+                                    
+                                    <div class="detail-section">
+                                        <span class="detail-label"> Tips for Your Mood</span>
+                                        <div class="mood-tips">
+                                            ${Array.isArray(topic.mood_tips) ? topic.mood_tips.map(tip => `<div class="mood-tip-item">${tip}</div>`).join('') : '<div class="mood-tip-item">' + (topic.mood_tips || 'Stay consistent and celebrate progress') + '</div>'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                        
+                        topicDiv.innerHTML = topicHTML;
+                        weekDiv.appendChild(topicDiv);
+                    });
+
+                    weeksContainer.appendChild(weekDiv);
+                });
+            }
+        }
+
+        function savePlanAndGoDashboard() {
+            // Save the plan (already saved in backend)
+            // Redirect to dashboard
+            window.location.href = '/dashboard';
+        }
+
+        function backToForm() {
+            document.getElementById('resultContainer').style.display = 'none';
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('plannerForm').reset();
+            document.getElementById('successMsg').style.display = 'none';
+        }
+
+        function resetForm() {
+            document.getElementById('formSection').style.display = 'block';
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        function showError(msg) {
+            const errorDiv = document.getElementById('errorMsg');
+            errorDiv.textContent = msg;
+            errorDiv.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

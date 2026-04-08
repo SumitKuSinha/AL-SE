@@ -1,0 +1,34 @@
+[
+  {
+    "text": "I cheated on that quiz and I feel terrible about it.",
+    "label": 0
+  },
+  {
+    "text": "I copied the homework and I regret it deeply.",
+    "label": 0
+  },
+  {
+    "text": "Everyone keeps texting me while I'm studying. It's killing my focus.",
+    "label": 1
+  },
+  {
+    "text": "The constant notifications are interrupting my work.",
+    "label": 1
+  },
+  {
+    "text": "I'm terrified I'll fail this exam. My heart is racing.",
+    "label": 2
+  },
+  {
+    "text": "I finally understood this concept! I'm so proud of myself.",
+    "label": 7
+  },
+  {
+    "text": "This explanation makes absolutely no sense to me.",
+    "label": 4
+  },
+  {
+    "text": "Great explanation! That really helped me understand.",
+    "label": 11
+  }
+]

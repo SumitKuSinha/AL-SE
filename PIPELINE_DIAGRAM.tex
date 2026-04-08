@@ -1,0 +1,199 @@
+\documentclass[12pt]{article}
+\usepackage{tikz}
+\usetikzlibrary{shapes,arrows,positioning,calc}
+\usepackage[margin=0.5cm]{geometry}
+\usepackage{xcolor}
+
+\definecolor{frontend}{RGB}{100, 150, 255}
+\definecolor{backend}{RGB}{150, 200, 100}
+\definecolor{ml}{RGB}{255, 180, 100}
+\definecolor{database}{RGB}{200, 100, 150}
+\definecolor{api}{RGB}{100, 200, 200}
+
+\title{Mood Chat Assistant - Complete Pipeline Diagram}
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{tikzpicture}[
+    node distance=0.8cm,
+    every node/.style={rectangle, thick, draw=black, rounded corners=4pt, text centered, font=\tiny},
+    box/.style={minimum width=2.5cm, minimum height=0.6cm},
+    small_box/.style={minimum width=2cm, minimum height=0.5cm},
+    arrow/.style={->, thick, color=black}
+]
+
+% ====================== STAGE 1: USER INPUT ======================
+\node[box, fill=frontend, text=white] (input) at (0, 18) {User Types Message};
+\node[small_box, fill=frontend, text=white] (example) at (0, 17) {\small "I'm confused"};
+
+% ====================== STAGE 2: FRONTEND PROCESSING ======================
+\node[box, fill=frontend, text=white] (fetch) at (0, 15.5) {JavaScript: sendMessage()};
+\node[small_box, fill=frontend, text=white] (validate) at (0, 14.5) {Validate Input};
+\node[small_box, fill=frontend, text=white] (display_user) at (0, 13.5) {Display User Bubble};
+\node[small_box, fill=frontend, text=white] (show_typing) at (0, 12.5) {Show Typing Indicator};
+
+% ====================== STAGE 3: API CALL ======================
+\node[box, fill=backend, text=white] (api_call) at (0, 11) {Fetch /api/emotional-guidance};
+\node[small_box, fill=backend, text=white] (send_json) at (0, 10) {POST: \{text: message\}};
+
+% ====================== STAGE 4: BACKEND - EMOTION DETECTION ======================
+\node[box, fill=ml, text=white] (emotion_detect) at (0, 8.5) {RoBERTa Emotion Detection};
+\node[small_box, fill=ml, text=white] (roberta) at (-1.8, 7.5) {SamLowe Model};
+\node[small_box, fill=ml, text=white] (all_emotions) at (0, 7.5) {28 Emotions Output};
+\node[small_box, fill=ml, text=white] (keyword_correct) at (1.8, 7.5) {Keyword Correction};
+
+\draw[arrow] (emotion_detect) -- (roberta);
+\draw[arrow] (emotion_detect) -- (all_emotions);
+\draw[arrow] (emotion_detect) -- (keyword_correct);
+
+% ====================== STAGE 5: EMOTION CLASSIFICATION ======================
+\node[box, fill=ml, text=white] (classify) at (0, 6) {Get Top Emotion(s)};
+\node[small_box, fill=ml, text=white] (confidence) at (0, 5) {Confidence Score + Label};
+
+\draw[arrow] (keyword_correct) -- (classify);
+\draw[arrow] (roberta) -- (classify);
+\draw[arrow] (all_emotions) -- (classify);
+
+% ====================== STAGE 6: EMOTION HANDLER ======================
+\node[box, fill=ml, text=white] (handler) at (0, 3.5) {Call Emotion Handler};
+\node[small_box, fill=ml, text=white] (emotion_name) at (-2.5, 2.5) {Emotion Strategy};
+\node[small_box, fill=ml, text=white] (strategy) at (-1.2, 2.5) {Strategy Name};
+\node[small_box, fill=ml, text=white] (technique) at (0.1, 2.5) {Technique Name};
+\node[small_box, fill=ml, text=white] (explanation) at (1.4, 2.5) {Explanations};
+\node[small_box, fill=ml, text=white] (task) at (2.7, 2.5) {Task + References};
+
+\draw[arrow] (classify) -- (handler);
+\draw[arrow] (handler) -- (emotion_name);
+\draw[arrow] (handler) -- (strategy);
+\draw[arrow] (handler) -- (technique);
+\draw[arrow] (handler) -- (explanation);
+\draw[arrow] (handler) -- (task);
+
+% ====================== STAGE 7: GEMINI API CALL ======================
+\node[box, fill=api, text=white] (gemini_call) at (0, 0.8) {Call Gemini API};
+\node[small_box, fill=api, text=white] (send_gemini) at (-1.5, -0.2) {Send: emotion + context};
+\node[small_box, fill=api, text=white] (receive_gemini) at (1.5, -0.2) {Receive: coaching response};
+
+\draw[arrow] (handler) -- (gemini_call);
+\draw[arrow] (gemini_call) -- (send_gemini);
+\draw[arrow] (gemini_call) -- (receive_gemini);
+
+% ====================== STAGE 8: RESPONSE BUILDING ======================
+\node[box, fill=backend, text=white] (build) at (0, -1.8) {Build Response Object};
+
+\node[small_box, fill=backend, text=white] (field1) at (-3, -3) {1. Emotion Label};
+\node[small_box, fill=backend, text=white] (field2) at (-2.2, -3) {2. Strategy Name};
+\node[small_box, fill=backend, text=white] (field3) at (-1.4, -3) {3. Technique Name};
+\node[small_box, fill=backend, text=white] (field4) at (-0.6, -3) {4. Tech Explain};
+\node[small_box, fill=backend, text=white] (field5) at (0.2, -3) {5. Simple Explain};
+\node[small_box, fill=backend, text=white] (field6) at (1, -3) {6. Why It Works};
+\node[small_box, fill=backend, text=white] (field7) at (1.8, -3) {7. Generic Task};
+\node[small_box, fill=backend, text=white] (field8) at (2.6, -3) {8. Research Goal};
+
+\node[small_box, fill=backend, text=white] (field9) at (-2.6, -3.8) {9. Message};
+\node[small_box, fill=backend, text=white] (field10) at (-1.6, -3.8) {10. Motivational Quote};
+\node[small_box, fill=backend, text=white] (field11) at (-0.6, -3.8) {11. Task Action};
+\node[small_box, fill=backend, text=white] (field12) at (0.4, -3.8) {12. References};
+
+\draw[arrow] (receive_gemini) -- (build);
+\draw[arrow] (send_gemini) -- (build);
+\draw[arrow] (emotion_name) -- (build);
+\draw[arrow] (strategy) -- (build);
+
+\draw[arrow] (build) -- (field1);
+\draw[arrow] (build) -- (field2);
+\draw[arrow] (build) -- (field3);
+\draw[arrow] (build) -- (field4);
+\draw[arrow] (build) -- (field5);
+\draw[arrow] (build) -- (field6);
+\draw[arrow] (build) -- (field7);
+\draw[arrow] (build) -- (field8);
+\draw[arrow] (build) -- (field9);
+\draw[arrow] (build) -- (field10);
+\draw[arrow] (build) -- (field11);
+\draw[arrow] (build) -- (field12);
+
+% ====================== STAGE 9: HTML FORMATTING ======================
+\node[box, fill=backend, text=white] (format) at (0, -5) {Format as HTML};
+
+\node[small_box, fill=backend, text=white] (green_box) at (-1.5, -6) {Green Box: Strategy};
+\node[small_box, fill=backend, text=white] (purple_box) at (1.5, -6) {Purple Box: Coaching};
+
+\draw[arrow] (field1) -- (format);
+\draw[arrow] (field12) -- (format);
+\draw[arrow] (format) -- (green_box);
+\draw[arrow] (format) -- (purple_box);
+
+% ====================== STAGE 10: RESPONSE STRUCTURE ======================
+\node[small_box, fill=backend, text=white] (green_content) at (-1.5, -6.8) {Exp + Learn More};
+\node[small_box, fill=backend, text=white] (purple_content) at (1.5, -6.8) {Summary + Bullets};
+
+\draw[arrow] (green_box) -- (green_content);
+\draw[arrow] (purple_box) -- (purple_content);
+
+% ====================== STAGE 11: SEND RESPONSE ======================
+\node[box, fill=backend, text=white] (send_response) at (0, -8) {Return JSON Response};
+
+\draw[arrow] (green_content) -- (send_response);
+\draw[arrow] (purple_content) -- (send_response);
+
+% ====================== STAGE 12: FRONTEND DISPLAY ======================
+\node[box, fill=frontend, text=white] (hide_typing) at (0, -9.5) {Hide Typing Indicator};
+\node[box, fill=frontend, text=white] (display_ai) at (0, -10.8) {Display AI Message Bubble};
+
+\draw[arrow] (send_response) -- (hide_typing);
+\draw[arrow] (hide_typing) -- (display_ai);
+
+% ====================== STAGE 13: INTERACTIVE ELEMENTS ======================
+\node[small_box, fill=frontend, text=white] (expand1) at (-1, -11.8) {Learn More Button};
+\node[small_box, fill=frontend, text=white] (expand2) at (1, -11.8) {Read Full Button};
+
+\draw[arrow] (display_ai) -- (expand1);
+\draw[arrow] (display_ai) -- (expand2);
+
+% ====================== STAGE 14: UPDATE MOOD ======================
+\node[box, fill=frontend, text=white] (update_mood) at (0, -13.2) {Update Mood Display};
+
+\node[small_box, fill=frontend, text=white] (emoji_update) at (-1.2, -14) {Update Header Emoji};
+\node[small_box, fill=frontend, text=white] (name_update) at (1.2, -14) {Update Emotion Name};
+
+\draw[arrow] (expand1) -- (update_mood);
+\draw[arrow] (expand2) -- (update_mood);
+\draw[arrow] (update_mood) -- (emoji_update);
+\draw[arrow] (update_mood) -- (name_update);
+
+% ====================== STAGE 15: DATA PERSISTENCE ======================
+\node[box, fill=database, text=white] (save_local) at (0, -15.2) {Save to localStorage};
+
+\node[small_box, fill=database, text=white] (save_mood_local) at (-1.5, -16) {currentMood};
+\node[small_box, fill=database, text=white] (save_chat_local) at (1.5, -16) {chatHistory};
+
+\draw[arrow] (emoji_update) -- (save_local);
+\draw[arrow] (name_update) -- (save_local);
+\draw[arrow] (save_local) -- (save_mood_local);
+\draw[arrow] (save_local) -- (save_chat_local);
+
+% ====================== STAGE 16: DATABASE STORAGE ======================
+\node[box, fill=database, text=white] (save_db) at (0, -17.2) {Save to SQLite Database};
+
+\node[small_box, fill=database, text=white] (chat_table) at (-1.5, -18) {chat\_history table};
+\node[small_box, fill=database, text=white] (mood_table) at (1.5, -18) {mood\_reports table};
+
+\draw[arrow] (save_mood_local) -- (save_db);
+\draw[arrow] (save_chat_local) -- (save_db);
+\draw[arrow] (save_db) -- (chat_table);
+\draw[arrow] (save_db) -- (mood_table);
+
+% ====================== FINAL STATE ======================
+\node[box, fill=database, text=white] (complete) at (0, -19.2) {Pipeline Complete ✓};
+
+\draw[arrow] (chat_table) -- (complete);
+\draw[arrow] (mood_table) -- (complete);
+
+\end{tikzpicture}
+
+\end{document}

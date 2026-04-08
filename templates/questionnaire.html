@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mood Questionnaire</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .quiz-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 700px;
+            width: 100%;
+            padding: 50px;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s ease-out;
+            border-radius: 10px;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+            font-weight: 500;
+        }
+
+        .question-section {
+            min-height: 300px;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            line-height: 1.4;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .options-area {
+            margin: 30px 0;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .option:hover {
+            border-color: #667eea;
+            background: #f5f7ff;
+        }
+
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        }
+
+        .option input[type="radio"] {
+            margin-right: 15px;
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .option label {
+            cursor: pointer;
+            flex: 1;
+            margin: 0;
+        }
+
+        .custom-text-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            animation: fadeInUp 0.5s ease-out 0.1s both;
+        }
+
+        .custom-text-section label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            animation: fadeInUp 0.5s ease-out 0.2s both;
+        }
+
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .quiz-container {
+                padding: 30px;
+            }
+
+            h2 {
+                font-size: 1.4rem;
+            }
+
+            textarea {
+                min-height: 70px;
+            }
+        }
+
+        .exit-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .exit-btn:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <button class="exit-btn" onclick="if(confirm('Are you sure? Your progress will be saved.')) window.location.href='/logout'">✕</button>
+
+    <div class="quiz-container">
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">Question 1 of 15</div>
+
+        <div class="message" id="message"></div>
+
+        <div class="question-section" id="questionSection">
+            <h2 id="questionText"></h2>
+            <div class="options-area" id="optionsArea"></div>
+            <div class="custom-text-section">
+                <label for="customText">Or share your own thoughts (optional):</label>
+                <textarea id="customText" placeholder="Write anything you'd like to add..."></textarea>
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-secondary" id="prevBtn" onclick="previousQuestion()" style="display: none;">← Previous</button>
+            <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentQuestion = 1;
+        const totalQuestions = 15;
+        const responses = {};
+
+        async function loadQuestion(questionId) {
+            try {
+                const response = await fetch(`/get-question/${questionId}`);
+                const data = await response.json();
+
+                document.getElementById('questionText').textContent = data.text;
+                document.getElementById('progressText').textContent = data.progress;
+                document.getElementById('progressFill').style.width = `${(questionId / totalQuestions) * 100}%`;
+
+                // Show previous button only after first question
+                document.getElementById('prevBtn').style.display = questionId === 1 ? 'none' : 'block';
+
+                // Update next button text
+                const nextBtn = document.getElementById('nextBtn');
+                nextBtn.textContent = questionId === totalQuestions ? 'Complete ✓' : 'Next →';
+
+                // Render options
+                const optionsArea = document.getElementById('optionsArea');
+                if (data.options && data.options.length > 0) {
+                    optionsArea.innerHTML = data.options.map((option, idx) => {
+                        // Handle both old string format and new object format
+                        const value = option.value || option;
+                        const label = option.label || option;
+                        return `
+                            <div class="option" onclick="selectOption(this, '${value}')">
+                                <input type="radio" id="option_${idx}" name="answer" value="${value}">
+                                <label for="option_${idx}">${label}</label>
+                            </div>
+                        `;
+                    }).join('');
+                } else {
+                    optionsArea.innerHTML = '';
+                }
+
+                // Reset custom text
+                document.getElementById('customText').value = '';
+
+                // Load previous response if exists
+                if (responses[questionId]) {
+                    const prev = responses[questionId];
+                    if (prev.option) {
+                        const opts = document.querySelectorAll('input[name="answer"]');
+                        opts.forEach(opt => {
+                            if (opt.value === prev.option) {
+                                opt.checked = true;
+                                opt.closest('.option').classList.add('selected');
+                            }
+                        });
+                    }
+                    if (prev.customText) {
+                        document.getElementById('customText').value = prev.customText;
+                    }
+                }
+
+                clearMessage();
+
+            } catch (error) {
+                console.error('Error loading question:', error);
+                showMessage('Failed to load question', 'error');
+            }
+        }
+
+        function selectOption(element, optionValue) {
+            // Unselect all options
+            document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+            // Select this option
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+        }
+
+        async function nextQuestion() {
+            const selectedOption = document.querySelector('input[name="answer"]:checked');
+            const customText = document.getElementById('customText').value.trim();
+
+            if (!selectedOption && !customText) {
+                showMessage('Please select an option or write something.', 'error');
+                return;
+            }
+
+            // Store response
+            responses[currentQuestion] = {
+                option: selectedOption ? selectedOption.value : '',
+                customText: customText
+            };
+
+            // Submit to backend
+            const btn = document.getElementById('nextBtn');
+            btn.disabled = true;
+            btn.classList.add('loading');
+
+            try {
+                const result = await fetch('/submit-answer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        question_id: currentQuestion,
+                        selected_option: selectedOption ? selectedOption.value : '',
+                        custom_text: customText
+                    })
+                });
+
+                const data = await result.json();
+                
+                if (!data.success) {
+                    showMessage(data.error || 'Failed to submit answer', 'error');
+                    btn.disabled = false;
+                    btn.classList.remove('loading');
+                    return;
+                }
+
+                if (currentQuestion === totalQuestions) {
+                    // Quiz complete
+                    window.location.href = '/complete-quiz';
+                } else {
+                    currentQuestion++;
+                    loadQuestion(currentQuestion);
+                    btn.disabled = false;
+                    btn.classList.remove('loading');
+                }
+            } catch (error) {
+                console.error('Error submitting answer:', error);
+                showMessage('Failed to submit answer. Please try again.', 'error');
+                btn.disabled = false;
+                btn.classList.remove('loading');
+            }
+        }
+
+        function previousQuestion() {
+            currentQuestion--;
+            loadQuestion(currentQuestion);
+        }
+
+        function showMessage(text, type) {
+            const msgEl = document.getElementById('message');
+            msgEl.textContent = text;
+            msgEl.className = `message ${type}`;
+        }
+
+        function clearMessage() {
+            document.getElementById('message').className = 'message';
+        }
+
+        // Load first question on page load
+        loadQuestion(1);
+    </script>
+</body>
+</html>

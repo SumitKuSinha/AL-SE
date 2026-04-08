@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AL-SE: Emotion-Based Learning</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+
+        /* Tab Navigation */
+        .tabs-container {
+            display: flex;
+            border-bottom: 2px solid #e0e0e0;
+            background: white;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 20px;
+            border: none;
+            background: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: #999;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            background: #f5f7fa;
+        }
+
+        .tab-btn:hover {
+            background: #f5f7fa;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .tab-pane {
+            padding: 40px;
+            min-height: 600px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 180px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: scale(1.02);
+        }
+
+        textarea::placeholder {
+            color: #aaa;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary.loading {
+            opacity: 0.7;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            margin-top: 15px;
+        }
+
+        .btn-secondary:hover {
+            background: #f5f7fa;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+            margin-right: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Main Response Card */
+        .main-emotion-card {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            border: 2px solid #667eea;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.15);
+        }
+
+        .emotion-icon-large {
+            font-size: 5rem;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .emotion-name-large {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .confidence-badge-large {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+            width: 100%;
+            margin-bottom: 30px;
+        }
+
+        .detail-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            border-left: 4px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-content {
+            color: #333;
+            font-size: 1.05rem;
+            line-height: 1.8;
+        }
+
+        .tech-explanation {
+            background: rgba(102, 126, 234, 0.08);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+        }
+
+        .task-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .motivational-line {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-style: italic;
+            font-weight: 500;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* Stats Section */
+        .stats-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .stats-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .emotion-stat {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .emotion-stat:last-child {
+            border-bottom: none;
+        }
+
+        .stat-emotion {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+
+        .stat-emoji {
+            font-size: 2rem;
+        }
+
+        .stat-name {
+            font-weight: 600;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .stat-percentage {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .stat-bar {
+            width: 150px;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-left: 15px;
+        }
+
+        .stat-bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .explore-button-section {
+            text-align: center;
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f7fa;
+            border-radius: 15px;
+        }
+
+        .explore-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .explore-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 768px) {
+            .tab-pane {
+                padding: 20px;
+            }
+
+            .emotion-name-large {
+                font-size: 2rem;
+            }
+
+            .emotion-icon-large {
+                font-size: 4rem;
+            }
+
+            .detail-section {
+                padding: 15px;
+            }
+
+            .tabs-container {
+                flex-wrap: wrap;
+            }
+
+            .tab-btn {
+                flex: 1 0 50%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="header">
+                <h1>✨ How are you feeling?</h1>
+                <p>Share your thoughts and let AI analyze your emotions and provide personalized learning strategies</p>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchTab('input')">
+                    <span>📝 Input</span>
+                </button>
+                <button class="tab-btn" onclick="switchTab('results')">
+                    <span>📊 Results</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Input Form -->
+            <div id="input" class="tab-content active">
+                <div class="tab-pane">
+                    <div class="form-group">
+                        <label for="moodText">Your Mood Journal</label>
+                        <textarea id="moodText" placeholder="Write what's on your mind... Your emotions matter."></textarea>
+                    </div>
+
+                    <button onclick="getPrediction()" class="btn btn-primary" id="analyzeBtn">
+                        <span id="btnText">Analyze Mood</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Tab 2: Results -->
+            <div id="results" class="tab-content">
+                <div class="tab-pane" id="resultsPane">
+                    <!-- Results will be dynamically inserted here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const emotionIcons = {
+            admiration: '👏',
+            amusement: '😄',
+            approval: '✅',
+            excitement: '🚀',
+            gratitude: '🙏',
+            joy: '😊',
+            love: '😍',
+            optimism: '🌟',
+            pride: '🏆',
+            relief: '😌',
+            anger: '😠',
+            annoyance: '😑',
+            disappointment: '😔',
+            disapproval: '👎',
+            disgust: '🤢',
+            fear: '😨',
+            grief: '😢',
+            remorse: '😞',
+            sadness: '💔',
+            embarrassment: '😳',
+            nervousness: '😰',
+            pain: '😣',
+            confusion: '🤔',
+            curiosity: '🔍',
+            realization: '💡',
+            surprise: '😲',
+            desire: '✨',
+            neutral: '😐'
+        };
+
+        let currentResults = null;
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName).classList.add('active');
+            event.target.closest('.tab-btn').classList.add('active');
+        }
+
+        async function getPrediction() {
+            const text = document.getElementById('moodText').value;
+            
+            if (!text.trim()) {
+                alert('Please write something first!');
+                return;
+            }
+
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('btnText');
+            
+            btn.disabled = true;
+            btn.classList.add('loading');
+            btnText.innerHTML = '<span class="spinner"></span>Analyzing all 28 emotions...';
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ text: text })
+                });
+                const data = await response.json();
+                
+                currentResults = data;
+                displayResults(data);
+                
+                // Switch to results tab
+                switchTab('results');
+                document.querySelectorAll('.tab-btn')[1].classList.add('active');
+
+            } catch (error) {
+                alert('Error analyzing emotions. Please try again.');
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+                btn.classList.remove('loading');
+                btnText.innerText = 'Analyze Mood';
+            }
+        }
+
+        function displayResults(data) {
+            const resultsPane = document.getElementById('resultsPane');
+            
+            if (!data.emotions || data.emotions.length === 0) {
+                resultsPane.innerHTML = '<p style="text-align: center; color: #666;">No emotions detected. Please try again.</p>';
+                return;
+            }
+
+            const strongestEmotion = data.emotions[0];
+            const secondEmotion = data.emotions[1];
+            const otherEmotions = data.emotions.slice(2);
+
+            let html = `
+                <!-- Main Strongest Emotion Display -->
+                <div class="main-emotion-card">
+                    <div class="emotion-icon-large">${emotionIcons[strongestEmotion.emotion.toLowerCase()] || '🎯'}</div>
+                    <div class="emotion-name-large">${strongestEmotion.emotion}</div>
+                    <div class="confidence-badge-large">Confidence: ${strongestEmotion.confidence}%</div>
+
+                    <!-- Message -->
+                    <div class="detail-section">
+                        <div class="section-title">💬 Key Message</div>
+                        <div class="section-content" style="font-size: 1.1rem; font-weight: 500; color: #667eea;">${strongestEmotion.message}</div>
+                    </div>
+
+                    <!-- Strategy -->
+                    <div class="detail-section">
+                        <div class="section-title">🎯 Strategy</div>
+                        <div class="section-content">${strongestEmotion.strategy}</div>
+                    </div>
+
+                    <!-- Technique -->
+                    <div class="detail-section">
+                        <div class="section-title">🔧 Technique</div>
+                        <div class="section-content">${strongestEmotion.technique}</div>
+                        ${strongestEmotion.technique_explanation ? `<div class="tech-explanation"><strong>How it works:</strong> ${strongestEmotion.technique_explanation}</div>` : ''}
+                    </div>
+
+                    <!-- Why it Works -->
+                    <div class="detail-section">
+                        <div class="section-title">📚 Why This Works</div>
+                        <div class="section-content">${strongestEmotion.why_it_works}</div>
+                    </div>
+
+                    <!-- Task -->
+                    <div class="task-box">
+                        <i class="fas fa-check-circle"></i> Your Custom Task:<br><br>${strongestEmotion.task}
+                    </div>
+
+                    <!-- Motivational Line -->
+                    <div class="motivational-line">
+                        "${strongestEmotion.motivational_line}"
+                    </div>
+
+                    <!-- Tip -->
+                    <div class="detail-section">
+                        <div class="section-title">💡 Pro Tip</div>
+                        <div class="section-content">${strongestEmotion.tip}</div>
+                    </div>
+
+                    <!-- Reference -->
+                    ${strongestEmotion.reference ? `<div class="detail-section">
+                        <div class="section-title">📖 Research Reference</div>
+                        <div class="section-content" style="color: #666; font-size: 0.95rem;">${strongestEmotion.reference}</div>
+                    </div>` : ''}
+
+                    <!-- Methods (for neutral) -->
+                    ${strongestEmotion.methods ? `<div class="detail-section">
+                        <div class="section-title">🛠️ Available Methods</div>
+                        <div class="section-content">
+                            ${strongestEmotion.methods.map(m => `<div style="margin-bottom: 8px;">✓ ${m}</div>`).join('')}
+                        </div>
+                    </div>` : ''}
+                </div>
+            `;
+
+            // Second Strongest Emotion (if exists)
+            if (secondEmotion) {
+                html += `
+                    <div class="main-emotion-card" style="margin-top: 30px; opacity: 0.95;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+                            <div style="display: flex; align-items: center; gap: 20px;">
+                                <div style="font-size: 3.5rem;">${emotionIcons[secondEmotion.emotion.toLowerCase()] || '🎯'}</div>
+                                <div>
+                                    <div class="emotion-name-large" style="text-align: left; margin: 0; font-size: 2rem;">${secondEmotion.emotion}</div>
+                                    <div class="confidence-badge-large" style="width: auto; display: inline-block; margin-top: 10px; font-size: 0.9rem;">${secondEmotion.confidence}%</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="section-title">🎯 Strategy</div>
+                            <div class="section-content">${secondEmotion.strategy}</div>
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="section-title">🔧 Technique</div>
+                            <div class="section-content">${secondEmotion.technique}</div>
+                            ${secondEmotion.technique_explanation ? `<div class="tech-explanation"><strong>How it works:</strong> ${secondEmotion.technique_explanation}</div>` : ''}
+                        </div>
+
+                        <div class="detail-section">
+                            <div class="section-title">💬 Message</div>
+                            <div class="section-content" style="font-style: italic; color: #667eea;">${secondEmotion.message}</div>
+                        </div>
+
+                        <div class="task-box">
+                            ✓ Your Task:<br><br>${secondEmotion.task}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Other Emotions Statistics (all remaining)
+            if (otherEmotions.length > 0) {
+                html += `
+                <div class="stats-section">
+                    <div class="stats-title">📊 Other Detected Emotions</div>
+                    ${otherEmotions.map(emotion => `
+                        <div class="emotion-stat">
+                            <div class="stat-emotion">
+                                <div class="stat-emoji">${emotionIcons[emotion.emotion.toLowerCase()] || '🎯'}</div>
+                                <div class="stat-name">${emotion.emotion}</div>
+                            </div>
+                            <div class="stat-bar">
+                                <div class="stat-bar-fill" style="width: ${emotion.confidence}%"></div>
+                            </div>
+                            <div class="stat-percentage">${emotion.confidence}%</div>
+                        </div>
+                    `).join('')}
+                </div>
+                `;
+            }
+
+            resultsPane.innerHTML = html;
+        }
+
+        document.getElementById('moodText').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && e.ctrlKey) {
+                getPrediction();
+            }
+        });
+    </script>
+</body>
+</html>
